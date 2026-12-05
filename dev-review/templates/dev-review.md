@@ -1,6 +1,6 @@
 # PR review settings
 
-Created by the pr-review skill on <date>.
+Created by the dev-review skill on <date>.
 
 ## Focus, in order
 1. <Correctness>

@@ -1,6 +1,6 @@
 ---
-name: pr-review
-description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /pr-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
+name: dev-review
+description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
 ---
 
 # PR review
@@ -11,7 +11,7 @@ Target: $ARGUMENTS
 
 ## First run
 
-Config: `~/.claude/skill-config/pr-review.md`. Follow `../SETUP.md`. If it's missing, ask in one round and write the file from `templates/pr-review.md`:
+Config: `~/.claude/skill-config/dev-review.md`. Follow `../SETUP.md`. If it's missing, ask in one round and write the file from `templates/dev-review.md`:
 - **What they focus on**, in order. Offer: correctness, accessibility (which WCAG level), security, performance, design-system or component-library consistency, tests, readability, docs. Let them add their own (for example "API backwards compatibility").
 - **Team conventions** worth checking: a style guide, a design system repo, an architecture doc. Ask for links or paths.
 - **Tone:** how direct to be, and whether to label comments (must fix / suggestion / nit, or Conventional Comments).

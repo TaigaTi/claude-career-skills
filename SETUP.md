@@ -35,7 +35,7 @@ If a file another skill owns is missing (for example `profile.md`, which `job-hu
 | `work-log.md` | work-log | resume-update, interview-prep, status-update, portfolio-sync, learning-plan |
 | `todo.md` | todo (status-update adds a `## Status updates` section) | status-update, learning-plan, design-review |
 | `portfolio.md` | case-study | portfolio-sync |
-| `pr-review.md` | pr-review | pr-review |
+| `dev-review.md` | dev-review | dev-review |
 | `design-review/reviews.json` | design-review | design-review |
 
 ## Secrets

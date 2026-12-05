@@ -17,7 +17,7 @@ cd ~/code/claude-career-skills
 
 `install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
 
-To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (pr-review setup).
+To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (dev-review setup).
 
 ## Job search
 
@@ -49,7 +49,7 @@ To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "
 | `dev-ship` | Takes working changes to a PR with green CI: preflight, tests, commit, self-review rounds by a separate agent, CI triage. Never requests reviewers | None |
 | `dev-clean` | Cleans up after a shipped task: servers, worktree, branch, scratch files. Asks before anything could be lost | None |
 | `address-review` | Works through review feedback on your PR: verifies every comment, agrees outcomes with you, fixes, drafts replies | None |
-| `pr-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `pr-review.md` |
+| `dev-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `dev-review.md` |
 | `backlog-refinement` | Checks each backlog issue on a GitHub project board for accuracy, reality, relevance and duplicates | None |
 | `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | None (keeps history in `design-review/reviews.json`) |
 | `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format |
