@@ -17,6 +17,8 @@ cd ~/code/claude-career-skills
 
 `install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
 
+`git pull` doesn't pick up a renamed skill. If you installed `pr-review` before it became `dev-review`, delete the old link (`rm ~/.claude/skills/pr-review`) and re-run `./install.sh`. To keep your settings, rename `~/.claude/skill-config/pr-review.md` to `dev-review.md`.
+
 To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (dev-review setup).
 
 ## Job search

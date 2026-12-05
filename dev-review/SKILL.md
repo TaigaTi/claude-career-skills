@@ -3,7 +3,7 @@ name: dev-review
 description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
 ---
 
-# PR review
+# dev-review
 
 A good review catches real problems, explains why, and leaves the author feeling helped rather than judged. This skill does the careful reading, then hands the user draft comments to approve; they decide what gets posted.
 
