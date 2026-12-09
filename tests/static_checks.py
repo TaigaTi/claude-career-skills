@@ -80,13 +80,17 @@ except OSError:
 
 terms_file = ROOT / "tests" / "personal_terms.txt"
 if terms_file.exists():
-    terms = [t.strip() for t in terms_file.read_text().splitlines() if t.strip() and not t.startswith("#")]
-    pattern = re.compile("|".join(re.escape(t) for t in terms), re.I)
-    for f in ROOT.rglob("*"):
-        if f.is_file() and ".git" not in f.parts and f != terms_file and f.name != "LICENSE":
-            for n, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
-                if pattern.search(line.replace(own_url, "") if own_url else line):
-                    fail(str(f.relative_to(ROOT)), f"line {n} has a personal term: {line.strip()[:80]}")
+    terms = [
+        t for line in terms_file.read_text().splitlines()
+        if (t := line.strip()) and not t.startswith("#")
+    ]
+    if terms:
+        pattern = re.compile("|".join(re.escape(t) for t in terms), re.I)
+        for f in ROOT.rglob("*"):
+            if f.is_file() and ".git" not in f.parts and f != terms_file and f.name != "LICENSE":
+                for n, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
+                    if pattern.search(line.replace(own_url, "") if own_url else line):
+                        fail(str(f.relative_to(ROOT)), f"line {n} has a personal term: {line.strip()[:80]}")
 
 print(f"Checked {len(skills)} skills.")
 for f in failures:
