@@ -15,6 +15,8 @@ import pathlib
 import re
 import sys
 
+from personal_terms import load_terms
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 failures = []
 
@@ -80,10 +82,7 @@ except OSError:
 
 terms_file = ROOT / "tests" / "personal_terms.txt"
 if terms_file.exists():
-    terms = [
-        t for line in terms_file.read_text().splitlines()
-        if (t := line.strip()) and not t.startswith("#")
-    ]
+    terms = load_terms(terms_file)
     if terms:
         pattern = re.compile("|".join(re.escape(t) for t in terms), re.I)
         for f in ROOT.rglob("*"):
