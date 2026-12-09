@@ -19,5 +19,7 @@ jobs:
             - name: Run static checks
               run: python3 tests/static_checks.py
 
+              # GraphQL variables must remain literal for the API.
+              # shellcheck disable=SC2016
             - name: Check shell scripts
               run: shellcheck install.sh backlog-refinement/scripts/board_items.sh
