@@ -31,7 +31,7 @@ Ask nothing up front unless the repo is genuinely ambiguous. Note your scope ass
 
 Read the issue in full, including comments (`gh issue view <n> --json title,body,comments,labels`). Comments often record a decision, a partial fix or a "won't do".
 
-**Check against the latest `origin/main`, not the working tree.** Several sessions may share the checkout, and the user's branch may be anywhere. `git fetch -q origin`, then read with `git show origin/main:<path>` and `git grep -n <pattern> origin/main -- <paths>`. Never check out or switch branches for this. Note the commit you checked (`git log -1 --format='%h' origin/main`).
+**Check against the latest `origin/<default>`, not the working tree.** Several sessions may share the checkout, and the user's branch may be anywhere. `git fetch -q origin`, then find `<default>`, the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix; if that isn't set, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`). Read with `git show origin/<default>:<path>` and `git grep -n <pattern> origin/<default> -- <paths>`. Never check out or switch branches for this. Note the commit you checked (`git log -1 --format='%h' origin/<default>`).
 
 Then answer the four questions:
 
@@ -41,9 +41,9 @@ Every file path, line number, function, constant, URL, config value and quoted s
 
 ### Real — does the problem actually happen?
 
-Accurate details don't prove the behaviour. Trace the code path the issue describes and confirm the outcome it claims. Look at the evidence where you can: read the screenshot (`git show origin/main:<png> > <scratchpad>/x.png`, then Read it), run the one test, grep the log. Say how you confirmed it ("traced", "reproduced", "saw it in the screenshot") or that you couldn't.
+Accurate details don't prove the behaviour. Trace the code path the issue describes and confirm the outcome it claims. Look at the evidence where you can: read the screenshot (`git show origin/<default>:<png> > <scratchpad>/x.png`, then Read it), run the one test, grep the log. Say how you confirmed it ("traced", "reproduced", "saw it in the screenshot") or that you couldn't.
 
-Check whether it has already been fixed: merged PRs since the issue was filed (`gh pr list --state merged --search "<n>"` and keywords), and `git log origin/main --since=<created> -- <files it cites>`.
+Check whether it has already been fixed: merged PRs since the issue was filed (`gh pr list --state merged --search "<n>"` and keywords), and `git log origin/<default> --since=<created> -- <files it cites>`.
 
 ### Relevant — is it still worth doing?
 
@@ -62,11 +62,11 @@ Search open and closed issues and PRs for the key nouns (`gh search issues --rep
 
 ### Fanning out
 
-For more than about four issues, check them in parallel with subagents, one issue each (or a few small ones), each told the repo, the `origin/main` commit and the four questions, and asked to return the verdict fields below with evidence. Read their verdicts critically before reporting; re-check anything surprising yourself.
+For more than about four issues, check them in parallel with subagents, one issue each (or a few small ones), each told the repo, the `origin/<default>` commit and the four questions, and asked to return the verdict fields below with evidence. Read their verdicts critically before reporting; re-check anything surprising yourself.
 
 ## 3. Report
 
-Lead with the count and scope ("3 open issues of yours in Backlog on *<board name>*, checked against `main` at `91d8ea4`"). Then one table:
+Lead with the count and scope ("3 open issues of yours in Backlog on *<board name>*, checked against `<default>` at `91d8ea4`"). Then one table:
 
 | # | Title | Summary | Status |
 |---|---|---|---|

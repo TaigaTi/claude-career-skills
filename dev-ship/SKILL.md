@@ -29,17 +29,17 @@ These come from things that have gone wrong before. They hold even if a later st
 
 - Find the repo and branch: `git rev-parse --show-toplevel`, `git branch --show-current`. If the working directory isn't a git repo (for example a parent folder that holds several checkouts), find the worktree the work lives in before going further; every later command, and the self-review, must target that path.
 - If you're on the default branch, create a branch first, named after the issue (`fix/<n>-<slug>` or the repo's convention from `git branch -a`).
-- `git fetch origin` then check the base:
-  - `git merge-base --is-ancestor origin/main HEAD`. If it fails, main has moved. **Ask before rebasing or merging.** Say how far behind the branch is (`git rev-list --count HEAD..origin/main`), whether the incoming commits touch the same files (`git diff --stat HEAD...origin/main` against the branch's changed files), and recommend one option: rebase onto `origin/main` when the branch is local-only, or merge `origin/main` in when it's already pushed and has a PR. Wait for the answer, then do what was agreed. Resolve conflicts yourself when they're mechanical, and stop and ask when a conflict is a real choice between two behaviours.
-  - Check whether the branch was stacked on another branch that has since merged (`gh pr list --state merged --head <base-branch>`). If so, say so and ask before re-targeting onto main. Basing on a merged branch drags its commits back into the diff.
+- `git fetch origin`, then work out the base branch, called `<base>` from here on: the PR's base if the branch already has a PR (`gh pr view --json baseRefName --jq .baseRefName`), otherwise the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix; if that isn't set, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`). Then check the base:
+  - `git merge-base --is-ancestor origin/<base> HEAD`. If it fails, `<base>` has moved. **Ask before rebasing or merging.** Say how far behind the branch is (`git rev-list --count HEAD..origin/<base>`), whether the incoming commits touch the same files (`git diff --stat HEAD...origin/<base>` against the branch's changed files), and recommend one option: rebase onto `origin/<base>` when the branch is local-only, or merge `origin/<base>` in when it's already pushed and has a PR. Wait for the answer, then do what was agreed. Resolve conflicts yourself when they're mechanical, and stop and ask when a conflict is a real choice between two behaviours.
+  - Check whether the branch was stacked on another branch that has since merged (`gh pr list --state merged --head <base-branch>`). If so, say so and ask before re-targeting onto the default branch. Basing on a merged branch drags its commits back into the diff.
 - Identify the issue: from the target, the branch name, the conversation, or commit messages. Confirm it's in **this** repo (`gh issue view <n>`). If you can't find one, ask rather than guess, or ship without a closing keyword if the user says there isn't one.
 
 ## 2. Verify locally
 
 - Find the test, lint and typecheck commands in `CLAUDE.md`, the README, or `package.json` scripts / `Makefile`. Don't guess.
 - Run unit tests, lint and typecheck in full. Run the e2e specs that cover the changed files (a full e2e run only if the project's docs say to before a PR).
-- Fix failures the diff caused. If a failure looks unrelated, run it on `origin/main` (in a scratch worktree, not by checking out over the user's tree) to prove it. A pre-existing failure goes in the report, not in this diff.
-- Read `git diff origin/main...HEAD` plus uncommitted changes as a reviewer would: no debug output, commented-out code, scratch files, stray TODOs, or unrelated edits.
+- Fix failures the diff caused. If a failure looks unrelated, run it on `origin/<base>` (in a scratch worktree, not by checking out over the user's tree) to prove it. A pre-existing failure goes in the report, not in this diff.
+- Read `git diff origin/<base>...HEAD` plus uncommitted changes as a reviewer would: no debug output, commented-out code, scratch files, stray TODOs, or unrelated edits.
 
 ## 3. Commit (don't push yet)
 
@@ -51,7 +51,7 @@ These come from things that have gone wrong before. They hold even if a later st
 
 Round 1 happens locally so the first push is as close to final as possible.
 
-- Spawn a **separate review agent** (Agent tool) on the worktree path. Brief it to review the full diff against main (`git diff origin/main...HEAD`) as a skeptical senior reviewer, and to look for:
+- Spawn a **separate review agent** (Agent tool) on the worktree path. Brief it to review the full diff against the base branch (`git diff origin/<base>...HEAD`, with `<base>` filled in) as a skeptical senior reviewer, and to look for:
   - edge cases, including every level of an enum and every caller of a changed function or hook
   - logic that is too broad or too narrow
   - missing config, for example `coverage.include` for new files
@@ -96,8 +96,8 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
-  - **Fails again after one re-run**, or it's an unrelated failure with no known flake behind it: check whether `main` is red too (`gh run list --branch main --limit 5`). If main is red, report it; don't fix unrelated tests in this PR unless the user asks. If main is green and the failure keeps happening only here, treat it as yours.
-  - A job `cancelled` at a time limit: check whether the limit changed on main since the run's merge commit. `gh run rerun` reuses the old commit, so push or update the branch to pick up a new limit.
+  - **Fails again after one re-run**, or it's an unrelated failure with no known flake behind it: check whether `<base>` is red too (`gh run list --branch <base> --limit 5`). If it's red, report it; don't fix unrelated tests in this PR unless the user asks. If it's green and the failure keeps happening only here, treat it as yours.
+  - A job `cancelled` at a time limit: check whether the limit changed on `<base>` since the run's merge commit. `gh run rerun` reuses the old commit, so push or update the branch to pick up a new limit.
 - Repeat until every check is green or you hit something under "Stop and ask".
 
 ## 8. Report
@@ -119,7 +119,7 @@ Don't file follow-up issues, comment on the issue, or move board cards unless th
 
 Stop only for these, then continue once answered:
 
-- The branch is behind main or stacked on a merged branch, and needs a rebase, merge or re-target (step 1).
+- The branch is behind `<base>` or stacked on a merged branch, and needs a rebase, merge or re-target (step 1).
 - A merge conflict that is a real behavioural choice.
 - A fix would change scope: touching code outside the change's area, changing a public API, or editing an unrelated test.
 - A must-fix review finding needs a product or design decision.
