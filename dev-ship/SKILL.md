@@ -29,9 +29,13 @@ These come from things that have gone wrong before. They hold even if a later st
 
 - Find the repo and branch: `git rev-parse --show-toplevel`, `git branch --show-current`. If the working directory isn't a git repo (for example a parent folder that holds several checkouts), find the worktree the work lives in before going further; every later command, and the self-review, must target that path.
 - If you're on the default branch, create a branch first, named after the issue (`fix/<n>-<slug>` or the repo's convention from `git branch -a`).
-- `git fetch origin`, then work out the base branch, called `<base>` from here on: the PR's base if the branch already has a PR (`gh pr view --json baseRefName --jq .baseRefName`); otherwise, if the user asked for a stacked PR, the branch it stacks on; otherwise the default branch, called `<default>` (`git remote set-head origin --auto`, since a clone sets `origin/HEAD` once and never updates it, then `git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix; if that fails, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`). Then check the base:
+- `git fetch origin`, then work out two branches:
+  - `<default>`, the default branch: `git remote set-head origin --auto` (a clone sets `origin/HEAD` once and never updates it), then `git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix. If either command fails, use `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`.
+  - `<base>`, the branch this one merges into: the base of its open PR (`gh pr list --head <branch> --state open --json baseRefName --jq '.[0].baseRefName'`, empty when there's none); otherwise, if the user asked for a stacked PR, the branch it stacks on; otherwise `<default>`.
+- Then check the base:
+  - `git rev-parse --verify -q origin/<base>`. If it's missing, `<base>` is a parent that was never pushed or has been deleted, not a branch that moved. Say which, and ask whether to push the parent or re-target onto `<default>`.
+  - Check whether the branch was stacked on another branch that has since merged. Find the parent it was cut from (`<base>` when it isn't `<default>`, what the user said, or commits in `git log origin/<default>..HEAD` that aren't this branch's), then `gh pr list --state merged --head <parent>`. If so, say so and ask before re-targeting onto `<default>`. Basing on a merged branch drags its commits back into the diff. After re-targeting, `<base>` is `<default>`; for an open PR, change its base too (`gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -f base=<default>`).
   - `git merge-base --is-ancestor origin/<base> HEAD`. If it fails, `<base>` has moved. **Ask before rebasing or merging.** Say how far behind the branch is (`git rev-list --count HEAD..origin/<base>`), whether the incoming commits touch the same files (`git diff --stat HEAD...origin/<base>` against the branch's changed files), and recommend one option: rebase onto `origin/<base>` when the branch is local-only, or merge `origin/<base>` in when it's already pushed and has a PR. Wait for the answer, then do what was agreed. Resolve conflicts yourself when they're mechanical, and stop and ask when a conflict is a real choice between two behaviours.
-  - Check whether the branch was stacked on another branch that has since merged. Find the parent it was cut from (the PR's base, what the user said, or commits in `git log origin/<default>..HEAD` that aren't this branch's), then `gh pr list --state merged --head <parent>`. If so, say so and ask before re-targeting onto `<default>`. Basing on a merged branch drags its commits back into the diff.
 - Identify the issue: from the target, the branch name, the conversation, or commit messages. Confirm it's in **this** repo (`gh issue view <n>`). If you can't find one, ask rather than guess, or ship without a closing keyword if the user says there isn't one.
 
 ## 2. Verify locally
@@ -65,7 +69,7 @@ Round 1 happens locally so the first push is as close to final as possible.
 
 ## 5. Open the PR
 
-- Base: the default branch, unless the user asked for a stacked PR.
+- Base: `<base>` from step 1 (`gh pr create --base <base>`).
 - Title: the repo's convention (check recent merged PRs: `gh pr list --state merged --limit 10`). Prefer the issue's own wording over a paraphrase.
 - Body, in this order:
   1. A closing keyword on its own line: `Closes #<n>` (or `Closes <owner>/<repo>#<n>` across repos). Check it's there before running `gh pr create`.

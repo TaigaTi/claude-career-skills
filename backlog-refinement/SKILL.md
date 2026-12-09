@@ -31,7 +31,7 @@ Ask nothing up front unless the repo is genuinely ambiguous. Note your scope ass
 
 Read the issue in full, including comments (`gh issue view <n> --json title,body,comments,labels`). Comments often record a decision, a partial fix or a "won't do".
 
-**Check against the latest `origin/<default>`, not the working tree.** Several sessions may share the checkout, and the user's branch may be anywhere. `git fetch -q origin`, then find `<default>`, the default branch (`git remote set-head origin --auto`, since a clone sets `origin/HEAD` once and never updates it, then `git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix; if that fails, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`). Read with `git show origin/<default>:<path>` and `git grep -n <pattern> origin/<default> -- <paths>`. Never check out or switch branches for this. Note the commit you checked (`git log -1 --format='%h' origin/<default>`).
+**Check against the latest `origin/<default>`, not the working tree.** Several sessions may share the checkout, and the user's branch may be anywhere. `git fetch -q origin`, then find `<default>`, the default branch (`git remote set-head origin --auto`, since a clone sets `origin/HEAD` once and never updates it, then `git symbolic-ref --short refs/remotes/origin/HEAD`, dropping the `origin/` prefix; if either command fails, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`). Read with `git show origin/<default>:<path>` and `git grep -n <pattern> origin/<default> -- <paths>`. Never check out or switch branches for this. Note the commit you checked (`git log -1 --format='%h' origin/<default>`).
 
 Then answer the four questions:
 
