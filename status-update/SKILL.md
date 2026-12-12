@@ -9,7 +9,11 @@ A good update says what got done, what's next and what's blocked, in a few lines
 
 ## First run
 
-Config: a `## Status updates` section in `~/.claude/skill-config/todo.md` (create the file with just that section if they don't use the todo skill). Follow `../SETUP.md`. If the section is missing, ask in one round:
+Config: `~/.claude/skill-config/status-update.md`. Follow `../SETUP.md`.
+
+Older versions kept these settings in a `## Status updates` section of `~/.claude/skill-config/todo.md`. If `status-update.md` is missing and that section exists, move it into `status-update.md` and remove it from `todo.md`; if nothing is left in `todo.md`, delete it so the todo skill runs its own setup. Say so in one line.
+
+Otherwise, if `status-update.md` is missing, ask in one round and write the file from `templates/status-update.md`:
 - Which GitHub orgs or repos count as work (so personal repos stay out).
 - Where updates go (a Slack channel, a doc, email) and who reads them (team, manager, stakeholders).
 - Their format: Done / Next / Blocked (default), Yesterday / Today / Blockers, or paste an example update they've written.
