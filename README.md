@@ -54,7 +54,7 @@ To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "
 | `dev-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `dev-review.md` |
 | `backlog-refinement` | Checks each backlog issue on a GitHub project board for accuracy, reality, relevance and duplicates | None |
 | `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | None (keeps history in `design-review/reviews.json`) |
-| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format |
+| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format → `status-update.md` |
 | `todo` | Adds, moves and completes Todoist tasks with one focus list per project and To Do / Doing / Blocked sections | Reads your Todoist projects and asks how work maps to them → `todo.md` |
 
 ## What the skills expect

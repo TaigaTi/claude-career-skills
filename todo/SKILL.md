@@ -11,7 +11,7 @@ Request: $ARGUMENTS
 
 ## First run
 
-Config: `~/.claude/skill-config/todo.md`. Follow `../SETUP.md`. If it's missing:
+Config: `~/.claude/skill-config/todo.md`. Follow `../SETUP.md`. If it's missing, or has no `## Routing` section (older versions of status-update could create it with only their own settings):
 
 1. Call `find-projects`, then `find-sections` for each project, and show the user their projects and sections.
 2. Ask, in one round (AskUserQuestion where it's a choice):
@@ -20,7 +20,7 @@ Config: `~/.claude/skill-config/todo.md`. Follow `../SETUP.md`. If it's missing:
    - Short names for each repo in task titles (for example `API`, `Web`).
    - Length of their workday and when it usually starts, for the "today is overloaded" check.
    - Anything else they always want (a label, a default priority, no dates on some projects).
-3. Write `todo.md` from `templates/todo.md` with the IDs filled in.
+3. Write `todo.md` from `templates/todo.md` with the IDs filled in. If the file already exists, keep its other sections (such as an old `## Status updates`, which the status-update skill moves out on its next run).
 
 ## Where things go
 
