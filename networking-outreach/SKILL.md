@@ -1,6 +1,7 @@
 ---
 name: networking-outreach
 description: Find people worth reaching out to at the user's target companies or in their field (people on the team, hiring managers, people who share their background or made the same move) and draft short, specific cold messages, referral requests and coffee-chat invites, then track them. Use whenever the user asks "who should I reach out to at X?", "can you find someone to ask for a referral?", "write a LinkedIn connection note", "draft a cold email", "help me network", wants to message someone they met at an event, or invokes /networking-outreach.
+requires: job-hunt
 ---
 
 # Networking outreach

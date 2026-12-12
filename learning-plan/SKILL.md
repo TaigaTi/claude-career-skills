@@ -1,6 +1,7 @@
 ---
 name: learning-plan
 description: Find the skills the user keeps seeing in job postings they want but can't yet show on their resume, rank them by how often they come up and how much they'd help, and build a small, practical plan to close the top gaps with projects that produce real proof (a repo, a case study, a certificate), then track progress and log what they learn. Use whenever the user asks "what should I learn next?", "what skills am I missing?", "what do these jobs have in common?", "help me learn X", wants a study plan or side project idea for their job search, or invokes /learning-plan.
+requires: job-hunt
 ---
 
 # Learning plan
@@ -27,6 +28,6 @@ For each gap, a short plan sized to their time (ask how many hours a week they h
 Keep it realistic: a plan they finish beats an ambitious one they drop.
 
 ## 4. Track
-With their OK, add the milestones to their task manager (the todo skill, using `todo.md` to pick the project) with due dates. When they finish a milestone, offer to log it in the work log as Learning, and when the proof is done, offer to add it to their resumes (resume-update) and portfolio (case-study).
+With their OK, add the milestones to their task manager (the todo skill if it's installed, using `todo.md` to pick the project) with due dates. When they finish a milestone, offer to log it in the work log as Learning, and when the proof is done, offer to add it to their resumes (resume-update) and portfolio (case-study).
 
 Revisit the gap table when they ask or after they've saved a new batch of roles, and say what changed.

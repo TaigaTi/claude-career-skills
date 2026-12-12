@@ -78,4 +78,4 @@ Follow the entry shape and example in the config, matching the file's existing f
 ## 7. Hand over
 Say what you added or changed (entry, fields or sections, image files, page URL) and anything to check: inferred claims, missing numbers, alt text. Don't commit, push or deploy unless asked, and follow the git habits in the config.
 
-Once it's live, offer to run the portfolio-sync skill so the work log, resumes, story bank and LinkedIn pick it up.
+Once it's live, if the portfolio-sync skill is installed, offer to run it so the work log, resumes, story bank and LinkedIn pick it up.

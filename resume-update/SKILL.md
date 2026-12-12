@@ -1,6 +1,7 @@
 ---
 name: resume-update
 description: Keep the user's master resumes current and consistent with each other, wherever they're kept (Google Docs, Word files, LaTeX, Markdown). Adds new roles, projects, skills and results from the work log, rewrites weak bullets, checks every variant for the same facts and dates, and exports fresh PDFs. Use whenever the user says "update my resume", "add X to my resume", "my resume is out of date", "refresh my CV", "make a new resume for <kind of role>", asks to check their resumes for mistakes or consistency, or invokes /resume-update. For tailoring one resume to one job posting, use job-hunt.
+requires: job-hunt, work-log
 ---
 
 # Resume update

@@ -38,4 +38,4 @@ Use their format. By default group into **Done**, **Next** and **Blocked** (leav
 Show it in a plain code block ready to paste. Post it only if they say post and have a connected tool for that channel.
 
 ## 4. After
-Offer to log anything notable in the work log with the work-log skill, and to tidy Todoist with the todo skill if a task is marked open but its PR already merged.
+If the work-log and todo skills are installed, offer to log anything notable in the work log, and to tidy Todoist if a task is marked open but its PR already merged.

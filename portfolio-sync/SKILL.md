@@ -1,6 +1,7 @@
 ---
 name: portfolio-sync
 description: After the user adds or updates a case study or project on their portfolio site, spread it to everywhere else it belongs, with their OK at each step: a work log entry, resume lines, the story bank for application answers, and their LinkedIn featured and projects sections. Also checks that the site, resumes and LinkedIn tell the same story. Use whenever the user says "sync my portfolio", "I just published a case study, now what?", "make sure everything's up to date with my site", "share this case study", asks whether their resume and portfolio match, or invokes /portfolio-sync. The case-study skill should offer it at the end.
+requires: case-study
 ---
 
 # Portfolio sync

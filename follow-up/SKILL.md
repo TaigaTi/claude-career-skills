@@ -1,6 +1,7 @@
 ---
 name: follow-up
 description: Keep the user's job applications moving by finding the ones that have gone quiet and drafting follow-ups, thank-you notes after interviews, replies to recruiters, and polite withdrawals or declines, all sent only with their OK. Use whenever the user asks "who should I follow up with?", "have I heard back from X?", "write a thank-you note", "chase this application", "reply to this recruiter", "withdraw my application", wants a check of stale applications, or invokes /follow-up.
+requires: job-hunt
 ---
 
 # Follow-up

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Link skills from this repo into ~/.claude/skills.
 # Usage: ./install.sh              # every skill
-#        ./install.sh job-hunt todo # only these
+#        ./install.sh job-hunt todo # only these, plus the skills they require
 # Never overwrites an existing skill or file; it reports and skips it.
 set -euo pipefail
 
@@ -18,26 +18,45 @@ else
   done
 fi
 
-link() { # link <source> <target>
-  local src=$1 dst=$2
+link() { # link <source> <target> [note]
+  local src=$1 dst=$2 note=${3:-}
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     echo "  ok       $(basename "$dst") (already linked)"
   elif [[ -e "$dst" || -L "$dst" ]]; then
     echo "  SKIPPED  $(basename "$dst"): something already exists at $dst"
   else
     ln -s "$src" "$dst"
-    echo "  linked   $(basename "$dst")"
+    echo "  linked   $(basename "$dst")$note"
   fi
 }
 
 echo "Installing into $dest"
 link "$repo/SETUP.md" "$dest/SETUP.md"
-for s in "${skills[@]}"; do
+requires() { # requires <skill>: the skills in its frontmatter's requires: line
+  sed -n '2,/^---$/s/^requires:[[:space:]]*//p' "$repo/$1/SKILL.md" | tr ',' ' '
+}
+
+queued() { # queued <skill>
+  local q
+  for q in "${queue[@]}"; do [[ $q == "$1" ]] && return 0; done
+  return 1
+}
+
+queue=("${skills[@]}")
+why=()
+for s in "${skills[@]}"; do why+=(""); done
+i=0
+while (( i < ${#queue[@]} )); do
+  s=${queue[i]} note=${why[i]}
+  i=$((i + 1))
   if [[ ! -f "$repo/$s/SKILL.md" ]]; then
     echo "  unknown  $s (no $s/SKILL.md in this repo)"
     continue
   fi
-  link "$repo/$s" "$dest/$s"
+  link "$repo/$s" "$dest/$s" "$note"
+  for r in $(requires "$s"); do
+    queued "$r" || { queue+=("$r"); why+=(" (needed by $s)"); }
+  done
 done
 
 echo
