@@ -35,7 +35,6 @@ echo "project $(jq -r '"#\(.number) \(.title) (\(.id))"' <<<"$project"); column:
 
 # GraphQL variables must remain literal for the API.
 # shellcheck disable=SC2016
-
 gh api graphql --paginate -f pid="$pid" -f query='
 query($pid:ID!, $endCursor:String){ node(id:$pid){ ... on ProjectV2 { items(first:100, after:$endCursor){
   pageInfo{hasNextPage endCursor}
