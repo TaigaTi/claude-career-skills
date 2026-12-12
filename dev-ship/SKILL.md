@@ -7,7 +7,7 @@ description: Take finished, working changes from a local branch or worktree to a
 
 Most of the cost of a PR comes after the code works: a branch based on a stale base, a description that doesn't link its issue, a first draft that only a second review round fixes, a red CI run that turns out to be an unrelated flake. This skill runs that whole tail in one pass so the user comes back to a PR that is ready for a human reviewer.
 
-The end condition is: **PR open, issue linked, self-review clean, every check green.** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
+The end condition is: **PR open, issue linked, self-review clean, every check green (or none found).** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
 
 Target: $ARGUMENTS
 
@@ -99,6 +99,9 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
 ## 7. Watch CI to green
 
 - `gh pr checks <n> --watch` (run it in the background if it will be long, and wait for it to finish rather than polling).
+- If it exits with "no checks reported", the checks may not have registered yet. Wait about a minute (in a background command, not a foreground sleep) and run it once more. If there are still none, look for anything that should report: CI config on the branch or `<base>` (`.github/workflows/` or another CI system's file), and checks `<base>` requires (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts` and `gh api repos/<owner>/<repo>/rules/branches/<base>`).
+  - **Nothing expected:** the repo has no CI. Skip the rest of this step and report "none found".
+  - **Something expected but nothing ran after a few minutes:** don't keep waiting. Find out why (`gh run list --branch <branch>`, the workflow's triggers: a fork PR awaiting approval, a `paths` filter, Actions turned off) and report it.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
@@ -112,7 +115,7 @@ Keep it short:
 
 ```
 **PR:** <link> — Closes #<n>
-**CI:** green (<run link>)  |  or what's still red and why
+**CI:** green (<run link>)  |  none found  |  or what's still red and why
 **Self-review:** clean after <n> rounds (round 1 before push); <n> findings fixed (one line each), <n> discarded (why), <n> left for you
 **Flakes re-run:** <test> (<run link>), or none
 **Follow-ups:** <issues worth filing>, or none
