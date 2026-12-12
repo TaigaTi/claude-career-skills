@@ -99,9 +99,12 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
 ## 7. Watch CI to green
 
 - `gh pr checks <n> --watch` (run it in the background if it will be long, and wait for it to finish rather than polling).
-- If it exits with "no checks reported", the checks may not have registered yet. Wait about a minute (in a background command, not a foreground sleep) and run it once more. If there are still none, look for anything that should report: CI config on the branch or `<base>` (`.github/workflows/` or another CI system's file), and checks `<base>` requires (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts` and `gh api repos/<owner>/<repo>/rules/branches/<base>`).
-  - **Nothing expected:** the repo has no CI. Skip the rest of this step and report "none found".
-  - **Something expected but nothing ran after a few minutes:** don't keep waiting. Find out why (`gh run list --branch <branch>`, the workflow's triggers: a fork PR awaiting approval, a `paths` filter, Actions turned off) and report it.
+- If it exits with "no checks reported", the checks may not have registered yet. Wait about a minute (in a background command, not a foreground sleep) and run it once more. If there are still none, work out whether any checks are expected on this PR. They are if any of these is true:
+  - recent PRs into `<base>` had checks (`gh pr list --base <base> --state merged --limit 3 --json statusCheckRollup --jq '[.[].statusCheckRollup[]] | length'` is above 0). This catches checks posted by apps with no config in the repo.
+  - `<base>` requires checks (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts`, and `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context]'`).
+  - a workflow on the branch or `<base>` triggers on `pull_request` or `pull_request_target` for `<base>`, and its `paths` filter (if any) matches the diff.
+  
+  **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found". **Expected but nothing has run after a few minutes:** don't keep waiting. Find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
@@ -115,7 +118,7 @@ Keep it short:
 
 ```
 **PR:** <link> — Closes #<n>
-**CI:** green (<run link>)  |  none found  |  or what's still red and why
+**CI:** green (<run link>)  |  none found  |  expected but never ran (why)  |  or what's still red and why
 **Self-review:** clean after <n> rounds (round 1 before push); <n> findings fixed (one line each), <n> discarded (why), <n> left for you
 **Flakes re-run:** <test> (<run link>), or none
 **Follow-ups:** <issues worth filing>, or none
@@ -133,5 +136,5 @@ Stop only for these, then continue once answered:
 - A fix would change scope: touching code outside the change's area, changing a public API, or editing an unrelated test.
 - A must-fix review finding needs a product or design decision.
 - The self-review isn't clean after 3 rounds, or is oscillating between two fixes (steps 4 and 6).
-- CI is red for a reason you can't attribute after the triage above.
+- CI is red for a reason you can't attribute after the triage above, or checks are expected but never ran (step 7).
 - Anything that would break a hard rule.
