@@ -33,7 +33,8 @@ If a file another skill owns is missing (for example `profile.md`, which `job-hu
 | `profile.md` | job-hunt | every job-search and career skill |
 | `stories.md` | application-answers | apply-to-job, interview-prep, portfolio-sync, resume-update |
 | `work-log.md` | work-log | resume-update, interview-prep, status-update, portfolio-sync, learning-plan |
-| `todo.md` | todo (status-update adds a `## Status updates` section) | status-update, learning-plan, design-review |
+| `todo.md` | todo | status-update, learning-plan, design-review |
+| `status-update.md` | status-update | status-update |
 | `portfolio.md` | case-study | portfolio-sync |
 | `dev-review.md` | dev-review | dev-review |
 | `design-review/reviews.json` | design-review | design-review |

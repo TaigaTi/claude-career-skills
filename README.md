@@ -54,7 +54,7 @@ To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "
 | `dev-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `dev-review.md` |
 | `backlog-refinement` | Checks each backlog issue on a GitHub project board for accuracy, reality, relevance and duplicates | None |
 | `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | None (keeps history in `design-review/reviews.json`) |
-| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format |
+| `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format → `status-update.md` |
 | `todo` | Adds, moves and completes Todoist tasks with one focus list per project and To Do / Doing / Blocked sections | Reads your Todoist projects and asks how work maps to them → `todo.md` |
 
 ## What the skills expect
@@ -86,7 +86,7 @@ Set recurring reminders (Todoist, calendar) to run these:
 
 Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
 
-Before opening a PR, run `python3 tests/static_checks.py`. It checks every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored). The static checks and ShellCheck run automatically on every PR. You can also run ShellCheck locally using `shellcheck install.sh backlog-refinement/scripts/board_items.sh`.
+Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored). The static checks and ShellCheck run automatically on every PR. You can also run ShellCheck locally using `shellcheck install.sh backlog-refinement/scripts/board_items.sh`.
 
 ## License
 

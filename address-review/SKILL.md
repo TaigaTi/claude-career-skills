@@ -30,7 +30,9 @@ These come from things that have gone wrong before. They hold even if a later st
 
 **The PR.** `gh pr view <n> -R <owner>/<repo> --json title,body,author,headRefName,headRefOid,baseRefName,state,url,files,closingIssuesReferences,mergeStateStatus,reviewDecision`. If the PR is merged or closed, say so and ask what to do instead.
 
-**The worktree.** Find where the branch is checked out before editing anything: `git worktree list` in the repo's main checkout, plus sibling folders named after the repo or issue. Work in that worktree. If none exists, create one from the PR branch (`git worktree add ../<repo>-<n> <headRefName>` after `git fetch`). Check `git status` for uncommitted work and that the local branch matches `headRefOid`; pull with `--ff-only` if it's behind. If it has diverged (local commits never pushed, plus remote commits it lacks), don't pull or reset. Compare the two sides and raise it in step 3, recommending a backup branch for the local commits before moving to the remote head.
+**The worktree.** Find where the branch is checked out before editing anything: `git worktree list` in the repo's main checkout, plus sibling folders named after the repo or issue. Work in that worktree. If none exists, create one from the PR branch in `dev-task`'s layout after `git fetch`: `git worktree add <parent of repo>/<repo>-worktrees/<name> <headRefName>`. `<name>` is the branch name after its last `/` (`fix/412-empty-state` gives `412-empty-state`, the folder `dev-task` uses for its branches), or `pr-<n>` if that folder is taken. Check `git status` for uncommitted work and that the local branch matches `headRefOid`; pull with `--ff-only` if it's behind. If it has diverged (local commits never pushed, plus remote commits it lacks), don't pull or reset. Compare the two sides and raise it in step 3, recommending a backup branch for the local commits before moving to the remote head.
+
+**The scratch folder.** Keep throwaway files for the round in `<parent of repo>/<repo>-worktrees/.scratch/<folder>/`, where `<folder>` is the worktree's folder name, so that `dev-clean` finds them. For a worktree outside `<repo>-worktrees/`, use the session scratchpad.
 
 **Commits pushed after the review.** List the PR's commits with author and date (`gh pr view <n> --json commits --jq '.commits[]|{oid:.oid[0:7],author:.authors[0].login,date:.committedDate,msg:.messageHeadline}'`) and compare them with each review's `submitted_at`. Reviewers sometimes push their own fixes to the branch, and so do other sessions. Read every commit made after a review before verifying that review's comments: its points may already be handled, which makes them reply-only, and any local work on the same points may now be redundant. Say who pushed it in the overview.
 
@@ -45,7 +47,7 @@ These come from things that have gone wrong before. They hold even if a later st
 
 Keep what is still open: unresolved threads where the PR author hasn't replied since the last reviewer comment, and review-body or conversation points made after the user's last reply or push. Treat resolved threads as done. List outdated-but-unresolved threads anyway, because the code moved but the point may still stand.
 
-**The base.** `git fetch origin` and check `git merge-base --is-ancestor origin/main HEAD` and `mergeStateStatus`. If the branch is behind or conflicting, note it for step 3. Don't merge or rebase yet.
+**The base.** `git fetch origin` and check `git merge-base --is-ancestor origin/<base> HEAD`, where `<base>` is the PR's `baseRefName` from above, and `mergeStateStatus`. If the branch is behind or conflicting, note it for step 3. Don't merge or rebase yet.
 
 ## 2. Verify every comment
 
@@ -72,7 +74,7 @@ Start with a short overview so the user sees the whole round at once:
 ```
 ## <PR title> (#<n>): <k> open comments from <reviewers>
 
-Base: up to date | <x> behind main, <conflicts or not>, recommend <merge/rebase>
+Base: up to date | <x> behind <base>, <conflicts or not>, recommend <merge/rebase>
 
 | # | Who | Where | Point (one line) | Recommend |
 |---|-----|-------|------------------|-----------|
@@ -83,7 +85,7 @@ Base: up to date | <x> behind main, <conflicts or not>, recommend <merge/rebase>
 Then:
 - **Group the clear ones.** Fixes and reply-onlys where the comment is unambiguous and the fix is mechanical go in one list ("I'll just do these: 2, 4, 5. Shout if not.").
 - **Go through the rest one at a time:** every *Your call*, every *Follow-up issue*, and any *Fix* that is more than mechanical. For each, explain it in plain language: what the reviewer means, what the code does now, the options, and your recommendation with its reason. Assume the user hasn't read the code recently. They often ask "explain point 1 in full detail", so give that level of detail up front, not a one-liner. Wait for their answer before going to the next point.
-- If the branch is behind main or conflicting, ask about that here too (merge `origin/main` in, since the branch is already pushed).
+- If the branch is behind `<base>` or conflicting, ask about that here too (merge `origin/<base>` in, since the branch is already pushed).
 
 Don't edit project files until the user has agreed the outcome for the points you're acting on.
 
@@ -106,11 +108,11 @@ When an agent finishes, read its diff (`git diff -- <its files>`) and check it a
 ## 4. Make the changes
 
 - Wait for every background agent from step 3 to report. Apply anything still outstanding the same way, or directly if it's a one-liner.
-- **After merging `main` in, check the lockfile even if git reported no conflict.** A lockfile can merge cleanly as text and still point at entries the other side removed (for example, when `main` bumped a dependency the PR also added). Run the package manager's frozen install (`pnpm install --frozen-lockfile`, `npm ci`, `yarn install --immutable`). If it reports a broken or outdated lockfile, run a normal install, check that `git diff` touches only the lockfile, and fold the repaired file into the merge commit before pushing, since CI's frozen install would otherwise fail. Also check that version specs the PR deliberately aligned (a plugin declared next to its host package, say) still match after `main`'s bumps.
+- **After merging `<base>` in, check the lockfile even if git reported no conflict.** A lockfile can merge cleanly as text and still point at entries the other side removed (for example, when `<base>` bumped a dependency the PR also added). Run the package manager's frozen install (`pnpm install --frozen-lockfile`, `npm ci`, `yarn install --immutable`). If it reports a broken or outdated lockfile, run a normal install, check that `git diff` touches only the lockfile, and fold the repaired file into the merge commit before pushing, since CI's frozen install would otherwise fail. Also check that version specs the PR deliberately aligned (a plugin declared next to its host package, say) still match after `<base>`'s bumps.
 - With all agents finished, run the tests that cover what changed, plus lint and typecheck (commands from `CLAUDE.md`, the README or `package.json`), over the combined change. Parallel fixes can pass alone and clash together. If something fails, fix it or say so with the output.
 - Commit one concern per commit, staging each agent's files by path, using the repo's message convention (`git log --oneline -15`) and the session's attribution line. Push to the PR branch. Note each commit's short SHA, because the replies cite them.
 - **Follow-up issues:** draft the title and body (the problem, where it is, why it isn't in this PR, and a link to the review comment) and show them with the replies in step 5. File them in the repo the problem lives in, which isn't always this one. If that repo's issues live on a project board, add the new issue there too (`gh project item-add`).
-- **PR description:** if a fix changes what the body claims (behaviour, scope, verification, a deferred item now done), edit the body to match. Write it to a scratchpad file and `gh api -X PATCH repos/<o>/<r>/pulls/<n> -F body=@<file>`, because `gh pr edit` fails with a Projects (classic) deprecation error in some repos. Keep the closing line (`Closes #` vs `Refs #`) as it was unless the user says otherwise.
+- **PR description:** if a fix changes what the body claims (behaviour, scope, verification, a deferred item now done), edit the body to match. Write it to a file in the scratch folder and `gh api -X PATCH repos/<o>/<r>/pulls/<n> -F body=@<file>`, because `gh pr edit` fails with a Projects (classic) deprecation error in some repos. Keep the closing line (`Closes #` vs `Refs #`) as it was unless the user says otherwise.
 
 ## 5. Draft the replies
 
@@ -126,7 +128,7 @@ When the user approves (they may edit some), file any follow-up issues first so 
 - Thread replies: `gh api -X POST repos/<o>/<r>/pulls/<n>/comments/<first-comment-databaseId>/replies -F body=@<file>`
 - Conversation replies: `gh pr comment <n> -R <o>/<r> --body-file <file>`
 
-Use body files for anything with backticks or quotes, so the shell doesn't mangle them.
+Use body files, in the scratch folder, for anything with backticks or quotes, so the shell doesn't mangle them.
 
 ## 6. Hand back
 
@@ -150,7 +152,7 @@ Then watch CI on the pushed head, following `/dev-ship`'s step 7: watch the chec
 
 Beyond the per-point decisions in step 3, stop only for these:
 
-- The branch is behind main or has conflicts (merge or rebase).
+- The branch is behind `<base>` or has conflicts (merge or rebase).
 - A fix turns out bigger than agreed: touching code outside the PR, changing a public API, or editing an unrelated test.
 - A reviewer replies again while you're working. Fetch the new comment and add it to the list rather than ignoring it.
 - CI is red for a reason you can't attribute.
