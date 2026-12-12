@@ -22,12 +22,13 @@ class TestInstall(unittest.TestCase):
             self.assertEqual(installed, {"SETUP.md", "apply-to-job", "application-answers", "job-hunt"})
             self.assertIn("linked   job-hunt (needed by apply-to-job)", out)
 
-    def test_requirements_of_requirements_are_installed(self):
+    def test_shared_requirement_is_linked_once(self):
         with tempfile.TemporaryDirectory() as tmp:
-            install(tmp, "portfolio-sync")
+            out = install(tmp, "resume-update", "interview-prep")
 
             installed = {p.name for p in Path(tmp).iterdir()}
-            self.assertLessEqual({"case-study", "work-log", "resume-update", "job-hunt"}, installed)
+            self.assertEqual(installed, {"SETUP.md", "resume-update", "interview-prep", "job-hunt", "work-log"})
+            self.assertEqual(out.count("job-hunt"), 1)
 
     def test_skill_without_requirements_installs_alone(self):
         with tempfile.TemporaryDirectory() as tmp:

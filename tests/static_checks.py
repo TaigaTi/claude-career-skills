@@ -6,7 +6,8 @@ Checks:
 - description is under Claude Code's 1024-character limit
 - every templates/<file> a skill mentions exists, and every template is mentioned
 - every ../<path> reference resolves
-- a skill that leans on another (../<skill>/, "the <skill> skill's", "`/<skill>`'s") lists it in
+- a skill that leans on another (../<skill>/, "the <skill> skill's", "use/via the <skill> skill",
+  "`/<skill>`'s") lists it in
   its frontmatter's requires: line, so install.sh installs it too; every requires: entry is a skill
 - every ~/.claude/skill-config/<file> a skill reads is listed in SETUP.md
 - skills with a templates/ folder have a "## First run" section that points to SETUP.md
@@ -68,6 +69,7 @@ for d in skills:
         fail(name, f"requires {r}, which isn't a skill in this repo")
     leans_on = set(re.findall(r"\.\./([\w-]+)/", body))
     leans_on |= set(re.findall(r"\bthe ([\w-]+) skill's\b", body))
+    leans_on |= set(re.findall(r"\b(?:use|via) the ([\w-]+) skill\b", body))
     leans_on |= set(re.findall(r"`/([\w-]+)`'s", body))
     for r in sorted((leans_on & skill_names) - requires - {name}):
         fail(name, f"leans on {r} but doesn't list it in requires:")
