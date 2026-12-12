@@ -86,7 +86,7 @@ Set recurring reminders (Todoist, calendar) to run these:
 
 Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
 
-Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored).
+Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored). The static checks and ShellCheck run automatically on every PR. You can also run ShellCheck locally using `shellcheck install.sh backlog-refinement/scripts/board_items.sh`.
 
 ## License
 

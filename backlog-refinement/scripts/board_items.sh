@@ -33,6 +33,8 @@ gh api graphql -f query="{node(id:\"$pid\"){... on ProjectV2{field(name:\"Status
   --jq '"status field " + .data.node.field.id + "\n" + ([.data.node.field.options[] | "  " + .name + " = " + .id] | join("\n"))' >&2
 echo "project $(jq -r '"#\(.number) \(.title) (\(.id))"' <<<"$project"); column: $column; author: $author" >&2
 
+# GraphQL variables must remain literal for the API.
+# shellcheck disable=SC2016
 gh api graphql --paginate -f pid="$pid" -f query='
 query($pid:ID!, $endCursor:String){ node(id:$pid){ ... on ProjectV2 { items(first:100, after:$endCursor){
   pageInfo{hasNextPage endCursor}
