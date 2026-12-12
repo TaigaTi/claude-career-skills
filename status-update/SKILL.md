@@ -11,7 +11,7 @@ A good update says what got done, what's next and what's blocked, in a few lines
 
 Config: `~/.claude/skill-config/status-update.md`.
 
-Check for old settings first: older versions kept them in a `## Status updates` section of `~/.claude/skill-config/todo.md`. If that section is there, move it into `status-update.md` instead of asking the setup questions. Write the file from `templates/status-update.md` with the section's answers (`TBD` for anything it didn't cover); if `status-update.md` already exists, fill in only its `TBD` answers. Then remove the section from `todo.md` and say so in one line.
+Check for old settings first: older versions kept them in a `## Status updates` section of `~/.claude/skill-config/todo.md`. If that section is there, move it into `status-update.md` instead of asking the setup questions. Write the file from `templates/status-update.md` with the section's answers (`TBD` for anything it didn't cover); if `status-update.md` already exists, fill in only its `TBD` answers. Then remove the section from `todo.md`, delete `todo.md` if it has no other `##` section left, and say so in one line.
 
 Otherwise follow `../SETUP.md`: if `status-update.md` is missing, ask in one round and write the file from `templates/status-update.md`:
 - Which GitHub orgs or repos count as work (so personal repos stay out).
