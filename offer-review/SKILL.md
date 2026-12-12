@@ -1,6 +1,7 @@
 ---
 name: offer-review
 description: Help the user understand, compare and negotiate job offers. Breaks an offer down (salary, take-home after tax, cost of living, visa sponsorship terms if relevant, relocation, equity, benefits, remote policy, notice period and clawbacks), compares it with other offers and their current job, sets a target and walk-away number, and drafts negotiation or acceptance replies. Use whenever the user gets or expects an offer, asks "is this a good offer?", "should I take it?", "how do I negotiate?", "what salary should I ask for?", gets asked for their salary expectations, compares two offers, or invokes /offer-review.
+requires: job-hunt
 ---
 
 # Offer review

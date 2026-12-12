@@ -1,6 +1,7 @@
 ---
 name: apply-to-job
 description: Fill out a job application in the form open in the user's Chrome, using their profile and real stories, and stop before submitting. Checks the posting and form for rules against AI-written answers and warns the user first. Logs the application in the user's tracker once they've submitted. Use whenever the user asks Claude to fill out, complete or do an application, says "apply to this", or points at an application tab in Chrome.
+requires: application-answers, job-hunt
 ---
 
 # Apply to a job

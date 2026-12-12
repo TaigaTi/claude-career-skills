@@ -15,7 +15,7 @@ cd ~/code/claude-career-skills
 ./install.sh job-hunt work-log todo   # or just the ones you want
 ```
 
-`install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
+`install.sh` symlinks each skill folder (and `SETUP.md`) into `~/.claude/skills/`, so `git pull` updates them. Some skills need others to work (apply-to-job uses application-answers, and most job-search skills use job-hunt's setup); when you name skills, it links the ones they need too and says which skill needed them. It never overwrites a skill you already have with the same name; it tells you and skips it. Restart Claude Code afterwards.
 
 `git pull` doesn't pick up a renamed skill. If you installed `pr-review` before it became `dev-review`, delete the old link (`rm ~/.claude/skills/pr-review`) and re-run `./install.sh`. To keep your settings, rename `~/.claude/skill-config/pr-review.md` to `dev-review.md`.
 
@@ -84,9 +84,9 @@ Set recurring reminders (Todoist, calendar) to run these:
 
 ## Contributing
 
-Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
+Keep skills generic: anything about one person belongs in their `~/.claude/skill-config/`, gathered by a "First run" section. If your skill relies on another skill (reads its files, runs its setup or follows its steps), list it in a `requires:` line in the frontmatter, such as `requires: job-hunt, work-log`, so `install.sh` installs it too. If you add a skill that needs settings, add a `templates/` file, a "First run" section that follows [SETUP.md](SETUP.md), and a row in SETUP.md's file table.
 
-Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references, and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored).
+Before opening a PR, run `python3 tests/static_checks.py` and `python3 -m unittest discover -s tests`. The static checks verify every skill's frontmatter, template and cross-skill references (including that each skill it relies on is in `requires:`), and that each config file a skill reads is listed in SETUP.md. To scan for your own details too, list them one per line in `tests/personal_terms.txt` (gitignored).
 
 ## License
 
