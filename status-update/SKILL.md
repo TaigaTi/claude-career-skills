@@ -26,7 +26,7 @@ Ask who it's for only if it changes the detail and the config doesn't say.
 
 ## 2. Gather
 - **GitHub:** `gh search prs --author=@me --updated=">=<date>" --json title,url,state,repository` for PRs they opened or merged, `gh search prs --reviewed-by=@me --updated=">=<date>"` for reviews, and issues they closed or commented on. Only the work orgs or repos from the config.
-- **Todoist** (if they use it): tasks completed in the period (find-activity, eventType completed, their user id), and what's in their Doing and Blocked sections now (`todo.md` has the IDs).
+- **Todoist** (if `todo.md` exists): tasks completed in the period (find-activity, eventType completed, their user id), and what's in their Doing and Blocked sections now (`todo.md` has the IDs).
 - Ask for anything that doesn't show up there: meetings, design reviews, pairing, decisions.
 
 ## 3. Write it
