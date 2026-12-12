@@ -13,5 +13,5 @@ Created by the status-update skill on <date>.
 <Done / Next / Blocked, Yesterday / Today / Blockers, or a pasted example update>
 
 ## Schedule
-- Work days: <Mon–Fri>
+- Work days: <for example Mon–Fri>
 - Sprint: <length and start date, or none>

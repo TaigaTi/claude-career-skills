@@ -11,7 +11,7 @@ A good update says what got done, what's next and what's blocked, in a few lines
 
 Config: `~/.claude/skill-config/status-update.md`. Follow `../SETUP.md`.
 
-Older versions kept these settings in a `## Status updates` section of `~/.claude/skill-config/todo.md`. If `status-update.md` is missing and that section exists, move it into `status-update.md` and remove it from `todo.md`; if nothing is left in `todo.md`, delete it so the todo skill runs its own setup. Say so in one line.
+Older versions kept these settings in a `## Status updates` section of `~/.claude/skill-config/todo.md`. If that section is still there, move it out: when `status-update.md` is missing, write it from `templates/status-update.md` with the section's answers (`TBD` for anything it didn't cover); when both exist, `status-update.md` wins. Then remove the section from `todo.md`, and if `todo.md` has no `## Routing` section, delete it so the todo skill runs its own setup. Say so in one line.
 
 Otherwise, if `status-update.md` is missing, ask in one round and write the file from `templates/status-update.md`:
 - Which GitHub orgs or repos count as work (so personal repos stay out).
