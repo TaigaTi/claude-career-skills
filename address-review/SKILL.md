@@ -30,7 +30,7 @@ These come from things that have gone wrong before. They hold even if a later st
 
 **The PR.** `gh pr view <n> -R <owner>/<repo> --json title,body,author,headRefName,headRefOid,baseRefName,state,url,files,closingIssuesReferences,mergeStateStatus,reviewDecision`. If the PR is merged or closed, say so and ask what to do instead.
 
-**The worktree.** Find where the branch is checked out before editing anything: `git worktree list` in the repo's main checkout, plus sibling folders named after the repo or issue. Work in that worktree. If none exists, create one from the PR branch (`git worktree add ../<repo>-<n> <headRefName>` after `git fetch`). Check `git status` for uncommitted work and that the local branch matches `headRefOid`; pull with `--ff-only` if it's behind. If it has diverged (local commits never pushed, plus remote commits it lacks), don't pull or reset. Compare the two sides and raise it in step 3, recommending a backup branch for the local commits before moving to the remote head.
+**The worktree.** Find where the branch is checked out before editing anything: `git worktree list` in the repo's main checkout, plus sibling folders named after the repo or issue. Work in that worktree. If none exists, create one from the PR branch in `dev-task`'s layout, `<parent of repo>/<repo>-worktrees/<name>/`, where `<name>` is the branch name after its last `/` (`fix/412-empty-state` gives `412-empty-state`, the folder `dev-task` would have used): `git worktree add <parent of repo>/<repo>-worktrees/<name> <headRefName>` after `git fetch`. Keep throwaway files for the round in `<repo>-worktrees/.scratch/<name>/`, so `dev-clean` finds them. Check `git status` for uncommitted work and that the local branch matches `headRefOid`; pull with `--ff-only` if it's behind. If it has diverged (local commits never pushed, plus remote commits it lacks), don't pull or reset. Compare the two sides and raise it in step 3, recommending a backup branch for the local commits before moving to the remote head.
 
 **Commits pushed after the review.** List the PR's commits with author and date (`gh pr view <n> --json commits --jq '.commits[]|{oid:.oid[0:7],author:.authors[0].login,date:.committedDate,msg:.messageHeadline}'`) and compare them with each review's `submitted_at`. Reviewers sometimes push their own fixes to the branch, and so do other sessions. Read every commit made after a review before verifying that review's comments: its points may already be handled, which makes them reply-only, and any local work on the same points may now be redundant. Say who pushed it in the overview.
 
@@ -110,7 +110,7 @@ When an agent finishes, read its diff (`git diff -- <its files>`) and check it a
 - With all agents finished, run the tests that cover what changed, plus lint and typecheck (commands from `CLAUDE.md`, the README or `package.json`), over the combined change. Parallel fixes can pass alone and clash together. If something fails, fix it or say so with the output.
 - Commit one concern per commit, staging each agent's files by path, using the repo's message convention (`git log --oneline -15`) and the session's attribution line. Push to the PR branch. Note each commit's short SHA, because the replies cite them.
 - **Follow-up issues:** draft the title and body (the problem, where it is, why it isn't in this PR, and a link to the review comment) and show them with the replies in step 5. File them in the repo the problem lives in, which isn't always this one. If that repo's issues live on a project board, add the new issue there too (`gh project item-add`).
-- **PR description:** if a fix changes what the body claims (behaviour, scope, verification, a deferred item now done), edit the body to match. Write it to a scratchpad file and `gh api -X PATCH repos/<o>/<r>/pulls/<n> -F body=@<file>`, because `gh pr edit` fails with a Projects (classic) deprecation error in some repos. Keep the closing line (`Closes #` vs `Refs #`) as it was unless the user says otherwise.
+- **PR description:** if a fix changes what the body claims (behaviour, scope, verification, a deferred item now done), edit the body to match. Write it to a file in the scratch folder and `gh api -X PATCH repos/<o>/<r>/pulls/<n> -F body=@<file>`, because `gh pr edit` fails with a Projects (classic) deprecation error in some repos. Keep the closing line (`Closes #` vs `Refs #`) as it was unless the user says otherwise.
 
 ## 5. Draft the replies
 
@@ -126,7 +126,7 @@ When the user approves (they may edit some), file any follow-up issues first so 
 - Thread replies: `gh api -X POST repos/<o>/<r>/pulls/<n>/comments/<first-comment-databaseId>/replies -F body=@<file>`
 - Conversation replies: `gh pr comment <n> -R <o>/<r> --body-file <file>`
 
-Use body files for anything with backticks or quotes, so the shell doesn't mangle them.
+Use body files, in the scratch folder, for anything with backticks or quotes, so the shell doesn't mangle them.
 
 ## 6. Hand back
 
