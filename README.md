@@ -19,6 +19,8 @@ cd ~/code/claude-career-skills
 
 `git pull` doesn't pick up a renamed skill. If you installed `pr-review` before it became `dev-review`, delete the old link (`rm ~/.claude/skills/pr-review`) and re-run `./install.sh`. To keep your settings, rename `~/.claude/skill-config/pr-review.md` to `dev-review.md`.
 
+design-review used to keep its settings in a Setup section of its `SKILL.md`. If you filled that in, copy the values into `~/.claude/skill-config/design-review/config.md` (see `design-review/templates/config.md`), then run `git checkout design-review/SKILL.md` before you pull.
+
 To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (dev-review setup).
 
 ## Job search

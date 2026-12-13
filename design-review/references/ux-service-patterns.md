@@ -72,7 +72,7 @@ Prefer the established pattern unless there's evidence for a deviation. When a d
 reinvents one, name the pattern and link its page:
 
 - The team's own design system components and patterns (its docs site or repo, from the
-  skill's Setup section).
+  skill's config).
 - GOV.UK Design System patterns (design-system.service.gov.uk/patterns) where the team's
   system has no equivalent yet. They're well researched for service journeys: question
   pages, check answers, confirmation pages, task list, addresses, dates, names, file
