@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
+description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability; security runs /security-review), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
 ---
 
 # dev-review
@@ -19,14 +19,14 @@ Config: `~/.claude/skill-config/dev-review.md`. Follow `../SETUP.md`. If it's mi
 
 ## 1. Understand the change
 - `gh pr view <pr> --json title,body,author,baseRefName,headRefName,files,reviews,comments` and `gh pr diff <pr>`. Read the linked issue too.
-- Check out the branch in a separate worktree (never over the user's own uncommitted work) if running it would help: tests, a build, or looking at the UI.
+- Check out the branch in a separate worktree (never over the user's own uncommitted work) if running it would help: tests, a build, looking at the UI, or the security review (always needed when security is a focus area).
 - Write down in two lines what the PR is meant to do. If the description doesn't say, that's a comment in itself.
 
 ## 2. Review
 Read every changed file, and the code around each change where it matters. Check in the order of the focus areas in the config. Defaults if an area is on their list:
 - **Correctness:** does it do what the issue asks? Edge cases, empty and error states, race conditions, broken callers of anything that changed.
 - **Accessibility:** semantic HTML, labels and names, keyboard use and focus order, visible focus, ARIA used correctly (or not needed), colour contrast, motion, screen reader announcements for dynamic content. Name the WCAG criterion when one applies.
-- **Security:** input validation, auth checks, secrets, injection, unsafe dependencies.
+- **Security:** from inside the PR worktree, run the `security-review` skill (Skill tool) so it reviews the PR's changes against its base branch. Check each finding against the code like any other. Also look for input validation, auth checks, committed secrets, injection, unsafe HTML (`innerHTML`, `eval`) and new or bumped dependencies. Say in the summary that the security review ran and what it found, even if nothing.
 - **Design system / conventions:** uses existing tokens, components and patterns rather than one-off values; matches the documented API and the team conventions in the config.
 - **Tests:** the behaviour that changed has tests, and they'd fail without the fix.
 - **Readability:** names, dead code, duplication, comments that explain why.
@@ -40,6 +40,6 @@ Draft each comment in first person: short, plain, kind. Point to the line, say w
 Show: a one-paragraph summary, the recommended verdict (approve, comment, or request changes), and the comments as a numbered list with file and line. Wait.
 
 ## 4. Post
-Only when they say post: submit one review with all the approved comments inline and the summary as the body (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event` set to their chosen verdict and a `comments` array; write the JSON to a scratch file so quotes don't break). Then give the PR link.
+Only when they say post: submit one review with all the approved comments inline and the summary as the body (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event` set to their chosen verdict and a `comments` array; write the JSON to a scratch file so quotes don't break). Then give the PR link and remove the PR worktree (`git worktree remove`).
 
 If they reviewed something notable (a large feature, an important catch), offer to log it in the work log as a Review entry.
