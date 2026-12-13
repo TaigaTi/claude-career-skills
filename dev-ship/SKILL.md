@@ -102,9 +102,9 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
 - If it exits with "no checks reported", the checks may not have registered yet. Wait about a minute (in a background command, not a foreground sleep) and run it once more. If there are still none, work out whether any checks are expected on this PR. They are if any of these is true:
   - recent PRs into `<base>` had checks (`gh pr list --base <base> --state merged --limit 3 --json statusCheckRollup --jq '[.[].statusCheckRollup[]] | length'` is above 0). This catches checks posted by apps with no config in the repo.
   - `<base>` requires checks (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts`, and `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context]'`).
-  - a workflow on the branch or `<base>` triggers on `pull_request` or `pull_request_target` for `<base>`, and its `paths` filter (if any) matches the diff.
+  - a workflow triggers for this PR: `pull_request` from the branch's workflow files, or `pull_request_target` from `<base>`'s (GitHub only runs the base copy of those), with a `paths` filter (if any) that matches the diff.
   
-  **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found". **Expected but nothing has run after a few minutes:** don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR. If they explain it, for example a docs-only diff skipped by `paths-ignore`, report "none found (filtered: <why>)". Otherwise find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
+  **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found". **Expected but nothing has run after a few minutes:** don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR. If they explain it, for example a docs-only diff skipped by `paths-ignore`, report "none found (filtered: <why>)", with two exceptions. If a filtered workflow provides a check `<base>` requires, the PR can't merge: report that and stop and ask. If a `types` filter is waiting on an event that will still happen (`ready_for_review` on a draft, a label), CI hasn't run yet rather than not at all: tell the user what will trigger it. Otherwise find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
@@ -118,7 +118,7 @@ Keep it short:
 
 ```
 **PR:** <link> — Closes #<n>
-**CI:** green (<run link>)  |  none found  |  expected but never ran (why)  |  or what's still red and why
+**CI:** green (<run link>)  |  none found  |  expected but never ran (why)  |  waiting on <event>  |  or what's still red and why
 **Self-review:** clean after <n> rounds (round 1 before push); <n> findings fixed (one line each), <n> discarded (why), <n> left for you
 **Flakes re-run:** <test> (<run link>), or none
 **Follow-ups:** <issues worth filing>, or none
