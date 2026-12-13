@@ -79,6 +79,7 @@ reinvents one, name the pattern and link its page:
   upload.
 - Open design decisions: check the design system repo for open decision or proposal
   issues before calling something a deviation. The team may already be deciding it.
+  Skip this when the repo is `TBD` or `none`.
 
 A deviation is not a finding by itself. It is a finding when it costs users something
 (a custom date picker that can't be typed into) or costs the team something (a one-off
