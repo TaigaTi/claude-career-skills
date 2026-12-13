@@ -145,7 +145,7 @@ Then watch CI on the pushed head, following `/dev-ship`'s step 7: watch the chec
 **Replied only:** <n>, one line each
 **Still open:** anything left for the reviewer or the user, or none
 **Review:** re-requested from @<x> | not re-requested
-**CI:** green (<run link>) | none found | expected but never ran (why) | what's red and why
+**CI:** green (<run link>) | none found | expected but never ran (why) | waiting on <event> | what's red and why
 ```
 
 ## Stop and ask

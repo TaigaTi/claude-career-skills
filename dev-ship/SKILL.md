@@ -7,7 +7,7 @@ description: Take finished, working changes from a local branch or worktree to a
 
 Most of the cost of a PR comes after the code works: a branch based on a stale base, a description that doesn't link its issue, a first draft that only a second review round fixes, a red CI run that turns out to be an unrelated flake. This skill runs that whole tail in one pass so the user comes back to a PR that is ready for a human reviewer.
 
-The end condition is: **PR open, issue linked, self-review clean, every check green (or none found).** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
+The end condition is: **PR open, issue linked, self-review clean, every check green (or none found, or waiting on an event the user controls).** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
 
 Target: $ARGUMENTS
 
@@ -103,8 +103,14 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
   - recent PRs into `<base>` had checks (`gh pr list --base <base> --state merged --limit 3 --json statusCheckRollup --jq '[.[].statusCheckRollup[]] | length'` is above 0). This catches checks posted by apps with no config in the repo.
   - `<base>` requires checks (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts`, and `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context]'`).
   - a workflow triggers for this PR: `pull_request` from the branch's workflow files, or `pull_request_target` from `<base>`'s (GitHub only runs the base copy of those), with a `paths` filter (if any) that matches the diff.
-  
-  **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found". **Expected but nothing has run after a few minutes:** don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR. If they explain it, for example a docs-only diff skipped by `paths-ignore`, report "none found (filtered: <why>)", with two exceptions. If a filtered workflow provides a check `<base>` requires, the PR can't merge: report that and stop and ask. If a `types` filter is waiting on an event that will still happen (`ready_for_review` on a draft, a label), CI hasn't run yet rather than not at all: tell the user what will trigger it. Otherwise find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
+
+  Then:
+  - **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found".
+  - **Expected but nothing has run:** check once more after about 5 minutes (in the background). If there's still nothing, don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR, then take the first case that fits:
+    - **A filtered workflow provides a check `<base>` requires:** the PR can't merge. Report that and stop and ask.
+    - **A `types` filter is waiting on an event that will still happen** (`ready_for_review` on a draft, a label): CI hasn't run yet rather than not at all. Report "waiting on <event>" and tell the user what will trigger it.
+    - **Another filter explains it**, for example a docs-only diff skipped by `paths-ignore`: report "none found (filtered: <why>)".
+    - **Nothing explains it:** find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
