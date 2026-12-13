@@ -35,11 +35,13 @@ Run the tests, lint and typecheck if the project has them, and say what you ran.
 ## 3. Sort and draft
 Label each finding the way the config says (default: **must fix** for a bug, a failure in a focus area or a broken test; **suggestion**; **nit**, prefixed "nit:"). Keep nits few.
 
-Draft each comment in first person: short, plain, kind. Point to the line, say what you noticed and why it matters, and suggest a fix (a GitHub suggestion block when it's small). Ask rather than tell when you're not sure ("Could this be null when…?"). Say what's good too, briefly and specifically, once in the summary.
+Draft each comment in first person: short, clear, kind. Match the directness in the config: **gentle** softens with questions and context, **plain** says what to change and why (if it's missing or TBD, use plain). Point to the line, say what you noticed and why it matters, and suggest a fix (a GitHub suggestion block when it's small). Ask rather than tell when you're not sure ("Could this be null when…?"). Say what's good too, briefly and specifically, once in the summary.
 
 Show: a one-paragraph summary, the recommended verdict (approve, comment, or request changes), and the comments as a numbered list with file and line. Wait.
 
 ## 4. Post
-Only when they say post: submit one review with all the approved comments inline and the summary as the body (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event` set to their chosen verdict and a `comments` array; write the JSON to a scratch file so quotes don't break). Then give the PR link and remove the PR worktree if you made one (`git worktree remove`).
+If the config says comments only, don't offer to post: give the summary, the verdict and each approved comment with its file and line, each in its own block ready to paste. Then remove the PR worktree if you made one (`git worktree remove`).
+
+Otherwise, only when they say post: submit one review with the approved comments inline and the summary as the body (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event` set to their chosen verdict and a `comments` array; write the JSON to a scratch file so quotes don't break). GitHub rejects the whole review (HTTP 422) if any inline comment is on a line outside the diff's hunks, so first check each comment's line against the hunks in `gh pr diff` (changed or context lines), and move any that fall outside into the body under "Other comments", each with its `path:line`. Then give the PR link and remove the PR worktree if you made one.
 
 If they reviewed something notable (a large feature, an important catch), offer to log it in the work log as a Review entry.
