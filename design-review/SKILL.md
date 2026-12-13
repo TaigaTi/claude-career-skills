@@ -11,7 +11,7 @@ Request: $ARGUMENTS
 
 ## First run
 
-Config: `~/.claude/skill-config/design-review/config.md`. Follow `../SETUP.md`, with one difference: every setting is optional, so don't ask anything up front. Create the file from `templates/config.md` the first time a step needs a setting, ask for it then, and save the answer. `TBD` means not asked yet; `none` means the team has no design system repo or docs, so don't ask again.
+Config: `~/.claude/skill-config/design-review/config.md`. Follow `../SETUP.md`, with one difference: every setting is optional, so don't ask anything up front. Create the file from `templates/config.md` the first time a step needs a setting, ask for it then, and save the answer. `TBD` means not answered yet; `none` means the team has no design system repo or docs, so don't ask again.
 
 - **Design system repo** (`<owner/repo>`) and **docs** (`<url or repo path>`): asked together in Step 3.
 - **Issue boards** (`<repo> → <org project number>`, or just `<repo>` when it has no board; one line per repo): asked in Step 7.
