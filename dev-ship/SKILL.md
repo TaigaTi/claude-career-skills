@@ -108,7 +108,7 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
   - **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found".
   - **Expected but nothing has run:** check once more after about 5 minutes (in the background). If there's still nothing, don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR, then take the first case that fits:
     - **A filtered workflow provides a check `<base>` requires:** the PR can't merge. Report that and stop and ask.
-    - **A `types` filter is waiting on an event that will still happen** (`ready_for_review` on a draft, a label): CI hasn't run yet rather than not at all. Report "waiting on <event>" and tell the user what will trigger it.
+    - **A `types` filter is waiting on an event that will still happen** (`ready_for_review` on a draft, a label): CI hasn't run yet rather than not at all. Report "waiting on <event>", tell the user what will trigger it, and skip the rest of this step.
     - **Another filter explains it**, for example a docs-only diff skipped by `paths-ignore`: report "none found (filtered: <why>)".
     - **Nothing explains it:** find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
