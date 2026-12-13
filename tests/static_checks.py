@@ -7,8 +7,8 @@ Checks:
 - every templates/<file> a skill mentions exists, and every template is mentioned
 - every ../<path> reference resolves
 - a skill that leans on another (../<skill>/, "the <skill> skill's", "use/via the <skill> skill",
-  "`/<skill>`'s") lists it in
-  its frontmatter's requires: line, so install.sh installs it too; every requires: entry is a skill
+  "`/<skill>`'s") lists it in its frontmatter's requires: line, so install.sh installs it too;
+  every requires: entry is a skill
 - every ~/.claude/skill-config/<file> a skill reads is listed in SETUP.md
 - skills with a templates/ folder have a "## First run" section that points to SETUP.md
 - no personal details (terms from tests/personal_terms.txt, if present; that file is gitignored)
