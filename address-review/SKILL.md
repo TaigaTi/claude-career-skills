@@ -145,7 +145,7 @@ Then watch CI on the pushed head, following `/dev-ship`'s step 7: watch the chec
 **Replied only:** <n>, one line each
 **Still open:** anything left for the reviewer or the user, or none
 **Review:** re-requested from @<x> | not re-requested
-**CI:** green (<run link>) | what's red and why
+**CI:** green (<run link>) | none found | expected but never ran (why) | what's red and why
 ```
 
 ## Stop and ask
@@ -155,5 +155,5 @@ Beyond the per-point decisions in step 3, stop only for these:
 - The branch is behind `<base>` or has conflicts (merge or rebase).
 - A fix turns out bigger than agreed: touching code outside the PR, changing a public API, or editing an unrelated test.
 - A reviewer replies again while you're working. Fetch the new comment and add it to the list rather than ignoring it.
-- CI is red for a reason you can't attribute.
+- CI is red for a reason you can't attribute, or checks are expected but never ran (`/dev-ship`'s step 7).
 - Anything that would break a hard rule.
