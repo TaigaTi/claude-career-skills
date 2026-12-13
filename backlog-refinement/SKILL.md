@@ -20,7 +20,7 @@ Defaults, from how the user normally asks:
 List the issues with the bundled script, which reads the repo's project board (Projects v2) and prints each item's project item id too:
 
 ```bash
-~/.claude/skills/backlog-refinement/scripts/board_items.sh <owner/repo> [column] [@me|@all|login] [project-number]
+${CLAUDE_SKILL_DIR}/scripts/board_items.sh <owner/repo> [column] [@me|@all|login] [project-number]
 ```
 
 On stderr it prints the board, its Status field id and every column's option id; keep them, you need them to move items later. If the column is empty for this author, say so and show which columns their open issues are in instead, rather than silently widening the scope. If the user asked about issues by number, skip the script and read those.

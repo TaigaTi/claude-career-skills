@@ -7,7 +7,7 @@ description: Take finished, working changes from a local branch or worktree to a
 
 Most of the cost of a PR comes after the code works: a branch based on a stale base, a description that doesn't link its issue, a first draft that only a second review round fixes, a red CI run that turns out to be an unrelated flake. This skill runs that whole tail in one pass so the user comes back to a PR that is ready for a human reviewer.
 
-The end condition is: **PR open, issue linked, self-review clean, every check green.** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
+The end condition is: **PR open, issue linked, self-review clean, every check green (or none found, or waiting on an event the user controls).** Don't stop between steps to ask permission for the next one; stop only for the decisions listed under "Stop and ask".
 
 Target: $ARGUMENTS
 
@@ -99,6 +99,18 @@ Skip this step if round 1 (step 4) came back clean. Otherwise start at round 2, 
 ## 7. Watch CI to green
 
 - `gh pr checks <n> --watch` (run it in the background if it will be long, and wait for it to finish rather than polling).
+- If it exits with "no checks reported", the checks may not have registered yet. Wait about a minute (in a background command, not a foreground sleep) and run it once more. If there are still none, work out whether any checks are expected on this PR. They are if any of these is true:
+  - recent PRs into `<base>` had checks (`gh pr list --base <base> --state merged --limit 3 --json statusCheckRollup --jq '[.[].statusCheckRollup[]] | length'` is above 0). This catches checks posted by apps with no config in the repo.
+  - `<base>` requires checks (`gh api repos/<owner>/<repo>/branches/<base> --jq .protection.required_status_checks.contexts`, and `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context]'`).
+  - a workflow triggers for this PR: `pull_request` from the branch's workflow files, or `pull_request_target` from `<base>`'s (GitHub only runs the base copy of those), with a `paths` filter (if any) that matches the diff.
+
+  Then:
+  - **None expected:** the repo has no CI for this PR. Skip the rest of this step and report "none found".
+  - **Expected but nothing has run:** check once more after about 5 minutes (in the background). If there's still nothing, don't keep waiting. Read the workflows' full `on:` filters (`paths`, `paths-ignore`, `branches`, `branches-ignore`, `types`) against this PR, then take the first case that fits:
+    - **A filtered workflow provides a check `<base>` requires:** the PR can't merge. Report that and stop and ask.
+    - **A `types` filter is waiting on an event that will still happen** (`ready_for_review` on a draft, a label): CI hasn't run yet rather than not at all. Report "waiting on <event>", tell the user what will trigger it, and skip the rest of this step.
+    - **Another filter explains it**, for example a docs-only diff skipped by `paths-ignore`: report "none found (filtered: <why>)".
+    - **Nothing explains it:** find out why (`gh run list --branch <branch>`: a fork PR awaiting workflow approval, Actions turned off, an app not installed) and stop and ask.
 - For each failed check, get the log: `gh run view <run-id> --log-failed`. Then triage:
   - **Is the failing test or file touched by the diff, or does it exercise code the diff changed?** If yes, it's yours. Reproduce locally, fix, push, watch again.
   - **If not**, check the project's docs and your memory notes for a known flake with the same shape. Re-run only the failed jobs once: `gh run rerun <run-id> --failed`. Record it as a flake in the report, with the run link.
@@ -112,7 +124,7 @@ Keep it short:
 
 ```
 **PR:** <link> — Closes #<n>
-**CI:** green (<run link>)  |  or what's still red and why
+**CI:** green (<run link>)  |  none found  |  expected but never ran (why)  |  waiting on <event>  |  or what's still red and why
 **Self-review:** clean after <n> rounds (round 1 before push); <n> findings fixed (one line each), <n> discarded (why), <n> left for you
 **Flakes re-run:** <test> (<run link>), or none
 **Follow-ups:** <issues worth filing>, or none
@@ -130,5 +142,5 @@ Stop only for these, then continue once answered:
 - A fix would change scope: touching code outside the change's area, changing a public API, or editing an unrelated test.
 - A must-fix review finding needs a product or design decision.
 - The self-review isn't clean after 3 rounds, or is oscillating between two fixes (steps 4 and 6).
-- CI is red for a reason you can't attribute after the triage above.
+- CI is red for a reason you can't attribute after the triage above, or checks are expected but never ran (step 7).
 - Anything that would break a hard rule.

@@ -33,14 +33,18 @@ gh api graphql -f query="{node(id:\"$pid\"){... on ProjectV2{field(name:\"Status
   --jq '"status field " + .data.node.field.id + "\n" + ([.data.node.field.options[] | "  " + .name + " = " + .id] | join("\n"))' >&2
 echo "project $(jq -r '"#\(.number) \(.title) (\(.id))"' <<<"$project"); column: $column; author: $author" >&2
 
+# GraphQL variables must remain literal for the API.
+# shellcheck disable=SC2016
 gh api graphql --paginate -f pid="$pid" -f query='
 query($pid:ID!, $endCursor:String){ node(id:$pid){ ... on ProjectV2 { items(first:100, after:$endCursor){
   pageInfo{hasNextPage endCursor}
   nodes{ id fieldValueByName(name:"Status"){ ... on ProjectV2ItemFieldSingleSelectValue{name} }
     content{ ... on Issue{ number title state createdAt author{login} labels(first:20){nodes{name}} repository{nameWithOwner} } } } } } } }' \
-  --jq ".data.node.items.nodes[]
-    | select((.fieldValueByName.name // \"\" | ascii_downcase) == (\"$column\" | ascii_downcase))
-    | select(.content.state == \"OPEN\" and .content.repository.nameWithOwner == \"$repo\")
-    | select(\"$author\" == \"@all\" or .content.author.login == \"$author\")
+  | jq -r --arg column "$column" --arg author "$author" --arg repo "$repo" '
+    .data.node.items.nodes[]
+    | select((.fieldValueByName.name // "" | ascii_downcase) == ($column | ascii_downcase))
+    | select(.content.state == "OPEN" and ((.content.repository.nameWithOwner // "") | ascii_downcase) == ($repo | ascii_downcase))
+    | select($author == "@all" or ((.content.author.login // "") | ascii_downcase) == ($author | ascii_downcase))
     | [.content.number, .content.author.login, .content.createdAt[0:10],
-       ([.content.labels.nodes[].name] | join(\",\")), .content.title, .id] | @tsv"
+       ([.content.labels.nodes[].name] | join(",")), .content.title, .id] | @tsv
+  '
