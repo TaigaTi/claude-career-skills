@@ -28,6 +28,6 @@ For each gap, a short plan sized to their time (ask how many hours a week they h
 Keep it realistic: a plan they finish beats an ambitious one they drop.
 
 ## 4. Track
-With their OK, add the milestones to their task manager (the todo skill if it's installed, using `todo.md` to pick the project) with due dates. When they finish a milestone, offer to log it in the work log as Learning, and when the proof is done, offer to add it to their resumes (resume-update) and portfolio (case-study).
+With their OK, add the milestones to their task manager (the todo skill if it's installed, using `todo.md` to pick the project) with due dates. If the work-log, resume-update and case-study skills are installed, offer to log each finished milestone in the work log as Learning, and when the proof is done, to add it to their resumes and portfolio.
 
 Revisit the gap table when they ask or after they've saved a new batch of roles, and say what changed.

@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Prepare the user for a job interview at a specific company and role. Researches the company, team and interview process, predicts the likely questions, maps each one to a real story from the user's story bank and work log, builds a one-page prep sheet, and runs mock interviews (behavioural, technical, portfolio walkthrough, system design or whatever the role needs) with honest feedback. Use whenever the user says they have an interview, a recruiter screen, a technical round or a final round, asks "what will they ask?", "help me prep for X", "mock interview me", "quiz me", wants questions to ask the interviewer, or invokes /interview-prep.
-requires: job-hunt, work-log
+requires: application-answers, job-hunt, work-log
 ---
 
 # Interview prep

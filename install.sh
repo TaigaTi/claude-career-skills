@@ -23,15 +23,13 @@ link() { # link <source> <target> [note]
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     echo "  ok       $(basename "$dst") (already linked)"
   elif [[ -e "$dst" || -L "$dst" ]]; then
-    echo "  SKIPPED  $(basename "$dst"): something already exists at $dst"
+    echo "  SKIPPED  $(basename "$dst")$note: something already exists at $dst"
   else
     ln -s "$src" "$dst"
     echo "  linked   $(basename "$dst")$note"
   fi
 }
 
-echo "Installing into $dest"
-link "$repo/SETUP.md" "$dest/SETUP.md"
 requires() { # requires <skill>: the skills in its frontmatter's requires: line
   sed -n '2,/^---$/s/^requires:[[:space:]]*//p' "$repo/$1/SKILL.md" | tr ',' ' '
 }
@@ -42,6 +40,9 @@ queued() { # queued <skill>
   return 1
 }
 
+echo "Installing into $dest"
+link "$repo/SETUP.md" "$dest/SETUP.md"
+
 queue=("${skills[@]}")
 why=()
 for s in "${skills[@]}"; do why+=(""); done
@@ -50,7 +51,7 @@ while (( i < ${#queue[@]} )); do
   s=${queue[i]} note=${why[i]}
   i=$((i + 1))
   if [[ ! -f "$repo/$s/SKILL.md" ]]; then
-    echo "  unknown  $s (no $s/SKILL.md in this repo)"
+    echo "  unknown  $s$note (no $s/SKILL.md in this repo)"
     continue
   fi
   link "$repo/$s" "$dest/$s" "$note"
