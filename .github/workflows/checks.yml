@@ -18,4 +18,5 @@ jobs:
               run: python3 -m unittest discover -s tests
 
             - name: Check shell scripts
-              run: shellcheck install.sh backlog-refinement/scripts/board_items.sh
+              shell: bash
+              run: git ls-files -z -- '*.sh' | xargs -0 shellcheck
