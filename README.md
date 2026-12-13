@@ -19,7 +19,7 @@ cd ~/code/claude-career-skills
 
 `git pull` doesn't pick up a renamed skill. If you installed `pr-review` before it became `dev-review`, delete the old link (`rm ~/.claude/skills/pr-review`) and re-run `./install.sh`. To keep your settings, rename `~/.claude/skill-config/pr-review.md` to `dev-review.md`.
 
-design-review used to keep its settings in a Setup section of its `SKILL.md`. If you filled that in, copy the values into `~/.claude/skill-config/design-review/config.md` (see `design-review/templates/config.md`), then run `git checkout design-review/SKILL.md` before you pull.
+design-review used to keep its settings in a Setup section of its `SKILL.md`. If you filled that in, copy the values into `~/.claude/skill-config/design-review/config.md` (see `design-review/templates/config.md`), then run `git checkout -- design-review/SKILL.md` before you pull.
 
 To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "review this PR" (dev-review setup).
 
@@ -55,7 +55,7 @@ To start, try: "find me jobs" (job-hunt setup), "log this" (work-log setup) or "
 | `address-review` | Works through review feedback on your PR: verifies every comment, agrees outcomes with you, fixes, drafts replies | None |
 | `dev-review` | Reviews a colleague's PR with your priorities and drafts comments for your OK | Asks your review focus, conventions and tone → `dev-review.md` |
 | `backlog-refinement` | Checks each backlog issue on a GitHub project board for accuracy, reality, relevance and duplicates | None |
-| `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | None (keeps history in `design-review/reviews.json`) |
+| `design-review` | Reviews a Figma design or prototype for accessibility and UX patterns, writes a numbered report per round and drafts the reply | Asks for your design system and issue boards when a review first needs them → `design-review/config.md` (keeps history in `design-review/reviews.json`) |
 | `status-update` | Writes standups and weekly updates from GitHub and Todoist activity | Asks work repos, audience and format → `status-update.md` |
 | `todo` | Adds, moves and completes Todoist tasks with one focus list per project and To Do / Doing / Blocked sections | Reads your Todoist projects and asks how work maps to them → `todo.md` |
 
