@@ -11,7 +11,7 @@ Request: $ARGUMENTS
 
 ## First run
 
-Config: `~/.claude/skill-config/design-review/config.md`. Follow `../SETUP.md`, with one difference: every setting is optional, so don't ask anything up front. Create the file from `templates/config.md` the first time a step needs a setting, ask for it then, and save the answer. `TBD` means not asked yet; `none` means the user doesn't have one, so don't ask again.
+Config: `~/.claude/skill-config/design-review/config.md`. Follow `../SETUP.md`, with one difference: every setting is optional, so don't ask anything up front. Create the file from `templates/config.md` the first time a step needs a setting, ask for it then, and save the answer. `TBD` means not asked yet; `none` means the team has no design system repo or docs, so don't ask again.
 
 - **Design system repo** (`<owner/repo>`) and **docs** (`<url or repo path>`): asked together in Step 3.
 - **Issue boards** (`<repo> → <org project number>`, or just `<repo>` when it has no board; one line per repo): asked in Step 7.
@@ -71,7 +71,7 @@ Write your own read-only `use_figma` call for anything else, such as gaps betwee
 
 Confirm every contrast ratio with `scripts/contrast.mjs` before reporting it, and quote the command and the result (`node scripts/contrast.mjs "#767676" "#ffffff" --size 14`). Report a colour problem once, at the **variable**, with a count of the layers it affects ("15 layers across 7 frames"), because changing the variable is the fix.
 
-**Design system settings.** The design-system check below and the pattern links in the UX lens use the repo and docs from the config. The first time a design-system finding needs the issue search, or a UX finding needs a link to the team's own pattern, and the setting is `TBD`, ask once whether the team has a design system and for whichever of its repo and docs are still `TBD`, then save the answers (`none` for any it doesn't have).
+**Design system settings.** The design-system check below and the pattern links in the UX lens use the repo and docs from the config. When the UX lens starts, or a design-system finding needs the issue search, and either setting is `TBD`, ask once whether the team has a design system and for whichever of its repo and docs are still `TBD`, then save the answers (`none` for any it doesn't have).
 
 **UX and service patterns.** Read `references/ux-service-patterns.md`. Decide first whether the screens are public-facing or staff-facing, because the bar is different. Most findings here are about what's missing: states that weren't designed, journeys that dead-end, and patterns reinvented without a reason. Tag them `structural` (a missing frame is observable) or `judgement`, and name the pattern or evidence behind each judgement.
 
@@ -165,7 +165,7 @@ Keep the numbers the same as in the doc. Leave out manual-testing items and anyt
 
 After the doc and the reply, offer in one or two lines, and wait for a yes before acting:
 
-- **File issues** for findings that should outlive the conversation. Split them by owner (service repo vs design system repo), read the repo's labels first, search for duplicates, and file one issue per fix. Carry the criterion, method tag and evidence across. Don't file `needs-manual-test` items as defects. Offer the repos and boards from the config's issue boards as the default. If that's `TBD`, ask for them after the user says yes, and save the answer; if it's `none`, ask for a repo each time and add no board. If the repo uses a project board, add each issue with `gh project item-add` (`gh issue create --project` fails in some orgs).
+- **File issues** for findings that should outlive the conversation. Split them by owner (service repo vs design system repo), read the repo's labels first, search for duplicates, and file one issue per fix. Carry the criterion, method tag and evidence across. Don't file `needs-manual-test` items as defects. Offer the repos and boards from the config's issue boards as the default. If that's `TBD`, ask for them after the user says yes, and save the answer. If the repo uses a project board, add each issue with `gh project item-add` (`gh issue create --project` fails in some orgs).
 - **Re-review later**, once the designer replies.
 
 ## Step 8: Task tracker (optional, at the end)
