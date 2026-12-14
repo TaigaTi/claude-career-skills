@@ -23,17 +23,17 @@ If a file another skill owns is missing (for example `profile.md`, which `job-hu
 ## Changing settings later
 
 - Say "re-run setup for `<skill>`" or "/`<skill>` setup" to go through the questions again. Show current answers as the defaults.
-- Or edit the files in `~/.claude/skill-config/` directly: they are plain Markdown .
+- Or edit the files in `~/.claude/skill-config/` directly: they are plain Markdown.
 - When a skill learns something lasting during normal use (a new resume, a new project ID, an approved application answer), it updates the config file and says so in one line.
 
 ## Files
 
 | File | Created by | Read by |
 |---|---|---|
-| `profile.md` | job-hunt | every job-search and career skill |
+| `profile.md` | job-hunt | every job-search and career skill, application-answers |
 | `stories.md` | application-answers | apply-to-job, interview-prep, portfolio-sync, resume-update |
-| `work-log.md` | work-log | resume-update, interview-prep, status-update, portfolio-sync, learning-plan |
-| `todo.md` | todo | status-update, learning-plan, design-review |
+| `work-log.md` | work-log | resume-update, interview-prep, status-update, portfolio-sync, learning-plan, application-answers |
+| `todo.md` | todo (status-update adds a `## Status updates` section) | status-update, learning-plan, design-review |
 | `status-update.md` | status-update | status-update |
 | `portfolio.md` | case-study | portfolio-sync |
 | `dev-review.md` | dev-review | dev-review |

@@ -2,7 +2,7 @@
 
 A set of [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills) for your whole career: learning new skills, building projects and a portfolio, keeping a record of your work, finding and landing your next job, and the day-to-day dev work in between.
 
-Nothing personal is baked in. The first time you use a skill it asks a few questions (the jobs you want, where your work log should live, how you write) and saves your answers to `~/.claude/skill-config/`, outside this repo. See [SETUP.md](SETUP.md) for how that works.
+Nothing personal is baked in. The first time you use a skill it asks a few questions (the jobs you want, where your work log should live) and saves your answers to `~/.claude/skill-config/`, outside this repo. See SETUP.md for how that works.
 
 Anything that sends, posts or publishes shows you a draft first and waits for your OK. Applications are never submitted for you.
 
@@ -67,6 +67,9 @@ None of these are required for every skill; a skill tells you when it needs one.
 - **GitHub CLI** (`gh`), signed in: dev skills, work-log backfill, status-update.
 - **Connectors** you may want: Todoist, Google Drive/Docs, Gmail, Notion, Figma, Claude in Chrome (for apply-to-job).
 - `python3` for the static checks; `cwebp` for image conversion in case-study (optional).
+- `jq` for `board_items.sh`.
+- `node` for `design-review/scripts/contrast.mjs`.
+- `npx` and Playwright for design-review's live URL checks.
 
 ## A suggested routine
 

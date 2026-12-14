@@ -76,8 +76,7 @@ Follow the endpoints and entry shape in the config. Defaults that keep it safe:
 5. If it's a bigger win than one of the current Highlights, say so and suggest highlighting it (and which to drop).
 
 ## Backfilling
-When they ask to backfill (or the log has a gap of more than a few weeks), gather candidates for the period from the sources in the config and show them as a list to pick from before writing anything:
-Use only the sources listed in the config, in the scope it gives, through the tool it names. If a source in the config has no working tool this session, say so and ask whether to skip it or have them paste from it. Never fall back to a source they didn't list. Examples of what to pull, for common sources:
+When they ask to backfill (or the log has a gap of more than a few weeks), gather candidates for the period only from the sources listed in the config, within the scope and using the tool specified for each source. Show them as a list to pick from before writing anything. If a source in the config has no working tool this session, say so and ask whether to skip it or have them paste from it. Never fall back to a source they didn't list. Examples of what to pull, for common sources:
 - **GitHub:** merged PRs and reviews: `gh search prs --author=@me --merged --merged-at=<from>..<to> --json title,url,repository,closedAt` and `gh search prs --reviewed-by=@me ...`. **GitLab:** `glab mr list --author=@me --merged`.
 - **Issue trackers** (Jira, Linear, GitHub Issues): tickets assigned to them and closed in the period.
 - **Task managers** (Todoist, Asana, Trello): tasks they completed in the period. For Todoist that's find-activity with their user id, objectType task, eventType completed.
