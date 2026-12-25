@@ -7,8 +7,8 @@ const ROOT = await figma.getNodeByIdAsync("__NODE_ID__");
 const STATES = ['focus','hover','active','pressed','disabled','error','selected','checked','open','loading','empty'];
 // Which states a kind of control is expected to have. Extend as needed.
 const EXPECT = [
-  [/button|link|chip|tab|menu|option|toggle|period|header cell|pagination/i, ['focus','hover','disabled']],
-  [/input|field|select|search|text ?area|date|dropdown|combobox/i, ['focus','error','disabled']],
+  [/\b(button|link|chip|tab|menu|option|toggle|period|header cell|pagination)\b/i, ['focus','hover','disabled']],
+  [/\b(input|field|select|search|text ?area|date|dropdown|combobox)\b/i, ['focus','error','disabled']],
   [/checkbox|radio|switch/i, ['focus','checked','error','disabled']],
 ];
 const inst = ROOT.findAllWithCriteria({types:['INSTANCE']});

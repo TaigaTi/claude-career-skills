@@ -51,8 +51,8 @@ Only ask the user when the design itself (not the prototype) can't be found.
 
 | Script | Gives you |
 |---|---|
-| `scripts/figma/variables-and-frames.js` | Every frame with its size (which states and widths were designed), local colour variables resolved through aliases, and designer notes and annotations |
-| `scripts/figma/text-contrast.js` | Every text layer composited over its real background, with the failing pairs grouped and node IDs for each |
+| `scripts/figma/variables-and-frames.js` | Every frame with its size (which states and widths were designed), local and file-bound library colour variables by mode (aliases followed to a colour or marked unresolved), and designer notes and annotations |
+| `scripts/figma/text-contrast.js` | Solid-background contrast failures grouped with sample node IDs. The `checkByHand` list gives node IDs and “background not solid, check by hand” for unsupported or unknown backgrounds, excluded from ratios and `textLayersChecked` |
 | `scripts/figma/component-states.js` | Each component used, how often, which interaction states its set defines, which expected states are missing, and frames that look like detached components |
 
 Write your own read-only `use_figma` call for anything else, such as gaps between chart segments or what a particular variant's ring is bound to. Use `get_screenshot` on a few key frames so you can follow the journey visually. If the Figma connection fails partway through, say which checks didn't run and list them under **Not covered**.
