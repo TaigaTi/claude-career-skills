@@ -18,8 +18,12 @@ Config: `~/.claude/skill-config/dev-review.md`. Follow `../SETUP.md`. If it's mi
 - **Posting:** one review with inline comments (default), or comments only for them to paste.
 
 ## 1. Understand the change
-- `gh pr view <pr> --json title,body,author,baseRefName,headRefName,headRefOid,files,reviews,comments` and `gh pr diff <pr>`. Read the linked issue too.
-- Check out the branch in a separate worktree (never over the user's own uncommitted work) if running it would help: tests, a build, looking at the UI, or the security review (always needed when security is a focus area). Put it inside the project folder, not a temp directory: `security-review` reviews whichever repo the session is in.
+- Run `gh pr view <pr> --json url,number,title,body,author,baseRefName,headRefName,headRefOid,files,reviews,comments`. Record the full `headRefOid` for this review and use the returned PR URL for subsequent `gh` calls. Read the linked issue too.
+- Use a separate worktree inside the project folder if running tests, a build or the UI would help, or whenever security is a focus area. `security-review` reviews whichever repo the session is in. Leave the user's worktree untouched.
+  - Check that `git remote get-url origin` points to the host and base repository in the PR URL. If it doesn't, substitute a verified base remote or the base repository URL for `origin`. Run `git fetch origin pull/<n>/head` for both same-repo and fork PRs. Verify `git rev-parse FETCH_HEAD` equals the recorded `headRefOid`.
+  - Run `git worktree add --detach <path> <headRefOid>` at a fresh path. Verify `git -C <path> rev-parse HEAD` equals the recorded commit.
+- Read `gh pr diff <pr>` even if you skipped the worktree. The diff follows the live PR head, so immediately verify that `gh pr view <pr> --json headRefOid --jq .headRefOid` still returns the recorded commit.
+- Stop at the first failed command or commit mismatch. Discard any stale diff and remove only a clean worktree you created for this attempt, without forcing removal. Restart Step 1 with fresh metadata once the problem is resolved.
 - Write down in two lines what the PR is meant to do. If the description doesn't say, that's a comment in itself.
 
 ## 2. Review
