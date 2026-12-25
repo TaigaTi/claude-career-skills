@@ -19,4 +19,4 @@ jobs:
 
             - name: Check shell scripts
               shell: bash
-              run: git ls-files -z -- '*.sh' | xargs -0 shellcheck
+              run: git ls-files -z -- '*.sh' | xargs -0 -r shellcheck --
