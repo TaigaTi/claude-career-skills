@@ -5,7 +5,7 @@ description: Review a colleague's GitHub pull request with the user's own review
 
 # dev-review
 
-A good review catches real problems, explains why, and leaves the author feeling helped rather than judged. This skill does the careful reading, then hands the user draft comments to approve; they decide what gets posted.
+A good review catches real problems, explains why, and leaves the author feeling helped rather than judged. This skill does the careful reading, then hands the user draft comments to approve; they decide what gets posted. On their own PR, it just tells them what it found.
 
 Target: $ARGUMENTS
 
@@ -33,13 +33,13 @@ Read every changed file, and the code around each change where it matters. Check
 Run the tests, lint and typecheck if the project has them, and say what you ran. Check every claim against the code before keeping it; drop anything you can't back up.
 
 ## 3. Sort and draft
-First check whose PR it is: compare `author.login` from step 1 with `gh api user --jq .login`. If they match, it's the **user's own PR**, which changes how you present the review below.
+First check whose PR it is: compare `author.login` from step 1 with `gh api user --hostname <the PR's host> --jq .login`. If they match, or the user says the PR is theirs, it's the **user's own PR**, which changes how you present the review below. If the login can't be read, ask whose PR it is.
 
 Label each finding the way the config says (default: **must fix** for a bug, a failure in a focus area or a broken test; **suggestion**; **nit**, prefixed "nit:"). Keep nits few.
 
 Draft each comment in first person: short, clear, kind. Match the directness in the config: **gentle** softens with questions and context, **plain** says what to change and why (if it's missing or TBD, use plain). Point to the line, say what you noticed and why it matters, and suggest a fix (a GitHub suggestion block when it's small). Ask rather than tell when you're not sure ("Could this be null when…?"). Say what's good too, briefly and specifically, once in the summary.
 
-**The user's own PR:** whatever the config says about posting, give the review in the chat and stop. Show a one-paragraph summary, then the findings as a numbered list with label, file and line, why it matters and the suggested fix, written to the user directly rather than as draft GitHub comments. Don't give a verdict, don't ask whether to post, and don't post anything to GitHub. Then remove the PR worktree if you made one, and skip step 4.
+**The user's own PR:** whatever the config says about posting, give the review in the chat only. Show a one-paragraph summary, then the findings as a numbered list with label, file and line, why it matters and the suggested fix, written to the user directly rather than as draft GitHub comments (no first-person comment drafts or suggestion blocks). Don't give a verdict, don't ask whether to post, and don't post anything to GitHub. Then remove the PR worktree if you made one, and skip step 4.
 
 **Someone else's PR:** show a one-paragraph summary, the recommended verdict (approve, comment, or request changes), and the comments as a numbered list with file and line. Wait.
 
