@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability; security runs /security-review), then draft kind, specific review comments and post them only after the user approves. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review. Not for feedback on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
+description: Review a colleague's GitHub pull request with the user's own review priorities (set on first run, for example correctness, accessibility, security, design-system consistency, tests, readability; security runs /security-review), then draft kind, specific review comments and post them only after the user approves. On the user's own PR it gives the review in the chat only and never posts or offers to. Use whenever the user says "review this PR", "can you look at <name>'s PR", "what do you think of this PR?", pastes a PR link that isn't theirs, gets asked for a review, or invokes /dev-review (including on their own PR). Not for working through feedback others left on the user's own PRs (use address-review) or a self-review before shipping (dev-ship does that).
 ---
 
 # dev-review
@@ -33,13 +33,17 @@ Read every changed file, and the code around each change where it matters. Check
 Run the tests, lint and typecheck if the project has them, and say what you ran. Check every claim against the code before keeping it; drop anything you can't back up.
 
 ## 3. Sort and draft
+First check whose PR it is: compare `author.login` from step 1 with `gh api user --jq .login`. If they match, it's the **user's own PR**, which changes how you present the review below.
+
 Label each finding the way the config says (default: **must fix** for a bug, a failure in a focus area or a broken test; **suggestion**; **nit**, prefixed "nit:"). Keep nits few.
 
 Draft each comment in first person: short, clear, kind. Match the directness in the config: **gentle** softens with questions and context, **plain** says what to change and why (if it's missing or TBD, use plain). Point to the line, say what you noticed and why it matters, and suggest a fix (a GitHub suggestion block when it's small). Ask rather than tell when you're not sure ("Could this be null when…?"). Say what's good too, briefly and specifically, once in the summary.
 
-Show: a one-paragraph summary, the recommended verdict (approve, comment, or request changes), and the comments as a numbered list with file and line. Wait.
+**The user's own PR:** whatever the config says about posting, give the review in the chat and stop. Show a one-paragraph summary, then the findings as a numbered list with label, file and line, why it matters and the suggested fix, written to the user directly rather than as draft GitHub comments. Don't give a verdict, don't ask whether to post, and don't post anything to GitHub. Then remove the PR worktree if you made one, and skip step 4.
 
-## 4. Post
+**Someone else's PR:** show a one-paragraph summary, the recommended verdict (approve, comment, or request changes), and the comments as a numbered list with file and line. Wait.
+
+## 4. Post (someone else's PR only)
 If the config says comments only, don't offer to post: give the summary, the verdict and each approved comment with its file and line, each in its own block ready to paste. Then remove the PR worktree if you made one (`git worktree remove`).
 
 Otherwise, only when they say post: submit one review with the approved comments inline and the summary as the body (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event` set to their chosen verdict, `commit_id` set to the `headRefOid` you reviewed, and a `comments` array; write the JSON to a scratch file so quotes don't break). Each comment gives `path`, `line` and `side`: `RIGHT` with the new file's line number for added and context lines, `LEFT` with the old file's line number for removed lines; a comment over a range also gives `start_line` and `start_side` in the same hunk. If `gh pr view <pr> --json headRefOid` no longer matches the commit you reviewed, tell them, review the new commits (`git diff <old>..<new>`), recheck the comments against the new diff, set `commit_id` to the new head, and wait for them to confirm the verdict and say post again. GitHub rejects the whole review (HTTP 422) if any inline comment falls outside the diff's hunks, so first check each comment's `line` (and `start_line`) against the hunks in `gh pr diff`, and move any that fall outside into the body under "Other comments", each with its `path:line` (suggestion blocks only work inline, so make those plain code blocks). If you moved any comment, show which and wait for them to say post again. Then give the PR link and remove the PR worktree if you made one.
